@@ -1,0 +1,14 @@
+# Versions the code was tested with (Oct 2026). Pin exact versions for the
+# final submission: run `pip freeze > requirements.lock.txt` on the machine
+# that produced the final run and commit it.
+# torch: use the version already installed on Kaggle/Colab (CUDA build).
+transformers==5.18.0
+peft==0.21.2
+accelerate==1.15.0
+huggingface_hub==1.33.0
+safetensors==0.8.0
+pyyaml==6.0.3
+tqdm
+numpy
+bitsandbytes   # 4-bit (QLoRA); GPU only
+pytest         # tests/

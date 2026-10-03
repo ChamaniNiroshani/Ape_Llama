@@ -1,0 +1,13 @@
+# Baseline: Qwen2.5 7B Instruct, zero-shot, Sinhala instruction.
+# ~7.6B params - check with: python tools/count_params.py Qwen/Qwen2.5-7B-Instruct
+# Fits a 16GB GPU in float16 only just; on Kaggle T4 x2 it is split over both GPUs.
+model:
+  name_or_path: Qwen/Qwen2.5-7B-Instruct
+  revision: null        # pin a commit hash before the final submission
+  dtype: auto
+  load_in_4bit: false
+prompt:
+  template: si_basic
+  fewshot_k: 0
+inference:
+  batch_size: 4

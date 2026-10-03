@@ -1,0 +1,11 @@
+# Baseline: Qwen3 4B, zero-shot, Sinhala instruction.
+# Thinking mode is switched off so the answer number is the assistant's
+# first token (that is what logit scoring reads).
+model:
+  name_or_path: Qwen/Qwen3-4B
+prompt:
+  template: si_basic
+  chat_template_kwargs:
+    enable_thinking: false
+inference:
+  batch_size: 8

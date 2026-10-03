@@ -1,0 +1,11 @@
+# Prompt experiment: English instruction + 3 solved dev-train examples.
+# Change ONE thing per experiment so you know what helped.
+model:
+  name_or_path: Qwen/Qwen2.5-7B-Instruct
+prompt:
+  template: en_basic
+  fewshot_k: 3
+  fewshot_file: data/dev_train.jsonl   # never the held-out or test file
+inference:
+  batch_size: 2
+  permutations: 1

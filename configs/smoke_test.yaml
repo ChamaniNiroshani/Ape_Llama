@@ -1,0 +1,8 @@
+# Tiny model: checks the whole pipeline runs (minutes, any GPU or even CPU).
+# Scores are meaningless - this is only a "does it work" test.
+model:
+  name_or_path: Qwen/Qwen2.5-0.5B-Instruct
+prompt:
+  template: si_basic
+inference:
+  batch_size: 8

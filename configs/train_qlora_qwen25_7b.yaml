@@ -1,0 +1,20 @@
+# QLoRA fine-tuning of Qwen2.5 7B on a free 16GB GPU.
+# Adapter params are added to the 8B budget (r=16 on q,k,v,o ~ 10M).
+model:
+  name_or_path: Qwen/Qwen2.5-7B-Instruct
+  load_in_4bit: true
+prompt:
+  template: si_basic        # must match the config you predict with
+train:
+  train_file: data/train.jsonl          # your collected data (+ dev_train)
+  eval_file: data/dev_heldout.jsonl     # scored after training
+  output_dir: outputs/qlora_qwen25_7b
+  epochs: 2
+  learning_rate: 2.0e-4
+  batch_size: 2
+  grad_accum: 8
+  lora_r: 16
+  lora_alpha: 32
+inference:
+  batch_size: 4
+  max_length: 1024

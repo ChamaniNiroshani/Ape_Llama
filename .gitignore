@@ -1,0 +1,18 @@
+# Data: the test set must never be published (rule: redistribution prohibited).
+# Keep the GitHub repo PRIVATE and never commit dev/test files.
+data/*
+!data/README.md
+!data/sample/
+# Model outputs, adapters, checkpoints (upload adapters to the team HF org instead)
+outputs/
+*.safetensors
+*.bin
+*.zip
+# Python
+__pycache__/
+*.pyc
+.venv/
+.ipynb_checkpoints/
+# Secrets
+.env
+*.token

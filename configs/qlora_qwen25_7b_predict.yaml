@@ -1,0 +1,9 @@
+# Predict with the adapter trained by configs/train_qlora_qwen25_7b.yaml
+model:
+  name_or_path: Qwen/Qwen2.5-7B-Instruct
+  load_in_4bit: true
+  adapter_path: outputs/qlora_qwen25_7b/adapter
+prompt:
+  template: si_basic
+inference:
+  batch_size: 4
