@@ -1,0 +1,17 @@
+# Tiny fine-tuning test: checks train.py runs end-to-end on Kaggle (~5 min).
+# Trains on the 9 sample questions and scores the same 9 questions afterwards,
+# so a high score here only proves the code works - it is NOT a real result.
+model:
+  name_or_path: Qwen/Qwen2.5-0.5B-Instruct
+prompt:
+  template: si_basic
+train:
+  train_file: data/sample/sample_dev.jsonl
+  eval_file: data/sample/sample_dev.jsonl
+  output_dir: outputs/smoke_train
+  epochs: 3
+  batch_size: 2
+  grad_accum: 1
+  logging_steps: 2
+inference:
+  batch_size: 8
