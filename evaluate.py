@@ -10,7 +10,7 @@ from __future__ import annotations
 import argparse
 import sys
 
-from sinmmlu.data import load_questions, read_jsonl
+from sinmmlu.data import load_questions, match_key, read_jsonl
 from sinmmlu.metrics import accuracy_by_level, format_report
 
 
@@ -22,8 +22,8 @@ def main(argv=None) -> int:
     ap.add_argument("--pred-answer-base", type=int, default=1)
     args = ap.parse_args(argv)
 
-    gold = {r["id"]: r for r in load_questions(args.gold, args.gold_answer_base)}
-    preds = {str(p["id"]): int(p["answer"]) - args.pred_answer_base for p in read_jsonl(args.pred)}
+    gold = {match_key(r): r for r in load_questions(args.gold, args.gold_answer_base)}
+    preds = {match_key(p): int(p["answer"]) - args.pred_answer_base for p in read_jsonl(args.pred)}
 
     missing = [i for i in gold if i not in preds]
     extra = [i for i in preds if i not in gold]

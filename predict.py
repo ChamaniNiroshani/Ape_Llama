@@ -20,7 +20,7 @@ import time
 from pathlib import Path
 
 from sinmmlu.config import load_config
-from sinmmlu.data import has_gold, load_questions, write_jsonl
+from sinmmlu.data import has_gold, load_questions, prediction_row, write_jsonl
 from sinmmlu.metrics import accuracy_by_level, format_report
 from sinmmlu.modeling import count_parameters, describe_budget, load_model, load_tokenizer, set_determinism
 from sinmmlu.runinfo import append_result, write_run_info
@@ -70,10 +70,7 @@ def main(argv=None) -> int:
     elapsed = time.time() - t0
 
     base = int(cfg["output"]["answer_base"])
-    rows = [
-        {"id": r["id"], "level": r["level_raw"] if r["level_raw"] is not None else r["level"], "answer": str(p + base)}
-        for r, p in zip(records, preds)
-    ]
+    rows = [prediction_row(r, str(p + base)) for r, p in zip(records, preds)]
     out = Path(args.output) if args.output else Path("outputs") / cfg["name"] / f"{Path(args.input).stem}.predictions.jsonl"
     write_jsonl(rows, out)
     print(f"[out] {len(rows)} predictions -> {out}  ({elapsed:.0f}s)")

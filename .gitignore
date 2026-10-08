@@ -16,3 +16,5 @@ __pycache__/
 # Secrets
 .env
 *.token
+
+Claude outputs/

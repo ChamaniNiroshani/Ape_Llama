@@ -6,7 +6,7 @@ numbers (overfitting). The split keeps the easy/medium/hard proportions and
 is identical every time for the same seed, so everyone on the team uses the
 same split.
 
-    python tools/split_dev.py --dev data/dev.jsonl --heldout-ratio 0.3
+    python tools/split_dev.py --dev data/dev.json --heldout-ratio 0.3   (.json array or .jsonl)
     -> data/dev_train.jsonl, data/dev_heldout.jsonl
 """
 
@@ -20,7 +20,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
-from sinmmlu.data import LEVEL_KEYS, read_jsonl, write_jsonl  # noqa: E402
+from sinmmlu.data import level_of, read_jsonl, row_ids, write_jsonl  # noqa: E402
 
 
 def main(argv=None) -> int:
@@ -32,9 +32,12 @@ def main(argv=None) -> int:
     args = ap.parse_args(argv)
 
     rows = read_jsonl(args.dev)
+    # give every row a stable id taken from the FULL dev file, so ids match across splits
+    for rid, row in zip(row_ids(rows), rows):
+        row.setdefault("id", rid)
     by_level = defaultdict(list)
     for row in rows:
-        level = next((str(row[k]).lower() for k in LEVEL_KEYS if k in row), "unknown")
+        level = str(level_of(row) or "unknown").strip().lower()
         by_level[level].append(row)
 
     rng = random.Random(args.seed)

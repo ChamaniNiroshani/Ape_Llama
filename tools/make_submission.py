@@ -1,8 +1,8 @@
 """Check a predictions file and zip it for Codabench.
 
 Codabench wants predictions.zip containing predictions.jsonl at the top level
-(no folder inside the zip), one line per question:
-    {"id": "test_0001", "level": "easy", "answer": "2"}
+(no folder inside the zip), one line per question (official format):
+    {"q_no":1,"subject":"Arts","category":"humanities","level":"easy","answer":"2"}
 
     python tools/make_submission.py --pred outputs/final/test.predictions.jsonl --test data/test.jsonl
 """
@@ -16,23 +16,27 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
-from sinmmlu.data import load_questions, read_jsonl  # noqa: E402
+from sinmmlu.data import load_questions, match_key, read_jsonl  # noqa: E402
 
 
 def validate(pred_rows: list[dict], expected: list[dict] | None = None) -> list[str]:
     problems = []
     seen = set()
     for i, p in enumerate(pred_rows):
-        for key in ("id", "level", "answer"):
+        required = ("q_no", "subject", "category", "level", "answer") if "q_no" in p else ("id", "level", "answer")
+        for key in required:
             if key not in p:
                 problems.append(f"line {i + 1}: missing '{key}'")
         if not isinstance(p.get("answer"), str) or not p.get("answer", "").isdigit():
             problems.append(f"line {i + 1}: answer must be a digit string like \"2\", got {p.get('answer')!r}")
-        if p.get("id") in seen:
-            problems.append(f"line {i + 1}: duplicate id {p.get('id')}")
-        seen.add(p.get("id"))
+        if "q_no" not in p and "id" not in p:
+            continue
+        k = match_key(p)
+        if k in seen:
+            problems.append(f"line {i + 1}: duplicate question {k[1:]}")
+        seen.add(k)
     if expected is not None:
-        want = {r["id"] for r in expected}
+        want = {match_key(r) for r in expected}
         missing = want - seen
         unknown = seen - want
         if missing:

@@ -25,8 +25,18 @@ LETTERS = "ABCDEFGH"
 
 
 def read_jsonl(path: str | Path) -> list[dict]:
+    """Read JSON Lines, or a single JSON array (the official dev file is an array)."""
+    text = Path(path).read_text(encoding="utf-8-sig")
+    if text.lstrip().startswith("["):
+        try:
+            data = json.loads(text)
+        except json.JSONDecodeError as e:
+            raise ValueError(f"{path}: invalid JSON array ({e})") from e
+        if not all(isinstance(r, dict) for r in data):
+            raise ValueError(f"{path}: expected a JSON array of objects")
+        return data
     rows = []
-    with Path(path).open(encoding="utf-8") as f:
+    with Path(path).open(encoding="utf-8-sig") as f:
         for line_no, line in enumerate(f, 1):
             line = line.strip()
             if not line:
@@ -44,6 +54,24 @@ def write_jsonl(rows: list[dict], path: str | Path) -> None:
     with path.open("w", encoding="utf-8", newline="\n") as f:
         for row in rows:
             f.write(json.dumps(row, ensure_ascii=False) + "\n")
+
+
+def level_of(row: dict):
+    """Difficulty label: top-level level/difficulty, or metadata.difficulty (official format)."""
+    value = _first(row, LEVEL_KEYS)
+    if value is None and isinstance(row.get("metadata"), dict):
+        value = _first(row["metadata"], LEVEL_KEYS)
+    return value
+
+
+def row_ids(rows: list[dict]) -> list[str]:
+    """Stable ids: 'id' if present, else 'q_no' when unique, else the row position."""
+    if all("id" in r for r in rows):
+        return [str(r["id"]) for r in rows]
+    qn = [r.get("q_no") for r in rows]
+    if all(q is not None for q in qn) and len(set(qn)) == len(qn):
+        return [str(q) for q in qn]
+    return [str(r["id"]) if "id" in r else f"row_{i:05d}" for i, r in enumerate(rows)]
 
 
 def _first(row: dict, keys: tuple[str, ...]):
@@ -96,13 +124,14 @@ def load_questions(path: str | Path, answer_base="auto") -> list[dict]:
     config - a wrong base shifts every answer and silently ruins the score.
     """
     raw = read_jsonl(path)
+    ids = row_ids(raw)
     records = []
     for i, row in enumerate(raw):
-        rid = row.get("id", f"row_{i:05d}")
+        rid = ids[i]
         question = _first(row, QUESTION_KEYS)
         if question is None:
             raise ValueError(f"{path}: record {rid} has no question field")
-        level_raw = _first(row, LEVEL_KEYS)
+        level_raw = level_of(row)
         level = str(level_raw or "unknown").strip().lower()
         records.append(
             {
@@ -111,6 +140,9 @@ def load_questions(path: str | Path, answer_base="auto") -> list[dict]:
                 "level_raw": level_raw,  # written back unchanged in predictions
                 "question": str(question).strip(),
                 "options": _options(row),
+                "subject": row.get("subject"),
+                "category": row.get("category"),
+                "q_no": row.get("q_no"),
                 "_raw_gold": _raw_gold(_first(row, GOLD_KEYS)),
             }
         )
@@ -135,6 +167,25 @@ def load_questions(path: str | Path, answer_base="auto") -> list[dict]:
                 f"for {len(r['options'])} options (answer_base={base})"
             )
     return records
+
+
+def prediction_row(record: dict, answer: str) -> dict:
+    """One line of predictions.jsonl in the official Codabench format:
+    {"q_no":1,"subject":"Arts","category":"humanities","level":"easy","answer":"2"}
+    Files without q_no (our own sample/train data) fall back to an "id" key."""
+    level = record["level_raw"] if record.get("level_raw") is not None else record["level"]
+    if record.get("q_no") is not None:
+        return {"q_no": record["q_no"], "subject": record.get("subject"), "category": record.get("category"),
+                "level": level, "answer": answer}
+    return {"id": record["id"], "level": level, "answer": answer}
+
+
+def match_key(d: dict):
+    """Key that links a prediction line to its question: (subject, q_no) in the
+    official format (q_no may restart per subject), else the id."""
+    if d.get("q_no") is not None:
+        return ("q", str(d.get("subject")), str(d["q_no"]))
+    return ("id", str(d["id"]))
 
 
 def has_gold(records: list[dict]) -> bool:

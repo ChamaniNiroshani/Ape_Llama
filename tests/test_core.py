@@ -79,3 +79,50 @@ def test_submission_validation():
     assert validate(good, [{"id": "t1"}]) == []
     assert validate([{"id": "t1", "level": "easy", "answer": 2}])  # int, not string
     assert validate(good, [{"id": "t1"}, {"id": "t2"}])  # missing t2
+
+
+def test_official_dev_format_json_array(tmp_path):
+    # official dev file: one JSON array, difficulty inside metadata, 1-based answers, q_no as id
+    rows = [
+        {"q_no": 1, "subject": "Buddhism", "category": "humanities", "question": "q1",
+         "choices": ["a", "b", "c", "d"], "answer": 1, "metadata": {"difficulty": "easy", "grade": 6}},
+        {"q_no": 2, "subject": "Buddhism", "category": "humanities", "question": "q2",
+         "choices": ["a", "b", "c", "d"], "answer": 4, "metadata": {"difficulty": "hard", "grade": 11}},
+    ]
+    p = tmp_path / "dev.json"
+    p.write_text(json.dumps(rows, ensure_ascii=False, indent=4), encoding="utf-8")
+    recs = load_questions(p)
+    assert [r["id"] for r in recs] == ["1", "2"]
+    assert [r["level"] for r in recs] == ["easy", "hard"]
+    assert [r["gold"] for r in recs] == [0, 3]
+    assert recs[0]["subject"] == "Buddhism"
+
+
+def test_split_dev_on_official_format(tmp_path):
+    from tools.split_dev import main as split_main
+    rows = [{"q_no": i, "subject": "S", "question": f"q{i}", "choices": ["a", "b", "c", "d"],
+             "answer": 1 + i % 4, "metadata": {"difficulty": ["easy", "medium", "hard"][i % 3]}} for i in range(1, 31)]
+    p = tmp_path / "dev.json"
+    p.write_text(json.dumps(rows), encoding="utf-8")
+    split_main(["--dev", str(p)])
+    tr = load_questions(tmp_path / "dev_train.jsonl")
+    ho = load_questions(tmp_path / "dev_heldout.jsonl")
+    assert len(tr) + len(ho) == 30 and len(ho) == 9
+    assert not ({r["id"] for r in tr} & {r["id"] for r in ho})
+    assert {r["level"] for r in ho} == {"easy", "medium", "hard"}
+
+
+def test_prediction_line_matches_official_format(tmp_path):
+    from sinmmlu.data import prediction_row
+    rows = [{"q_no": 1, "subject": "Arts", "category": "humanities", "question": "q",
+             "choices": ["a", "b", "c", "d"], "answer": 2, "metadata": {"difficulty": "easy"}}]
+    p = tmp_path / "test.json"
+    p.write_text(json.dumps(rows), encoding="utf-8")
+    rec = load_questions(p)[0]
+    line = prediction_row(rec, "2")
+    assert json.dumps(line, separators=(",", ":")) == \
+        '{"q_no":1,"subject":"Arts","category":"humanities","level":"easy","answer":"2"}'
+    assert validate([line], [rec]) == []
+    # same q_no in a different subject is a different question, not a duplicate
+    other = dict(line, subject="Music")
+    assert validate([line, other]) == []
