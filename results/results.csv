@@ -2,3 +2,4 @@ time,who,config,model,adapter,template,fewshot_k,permutations,data_file,n,easy,m
 2026-10-09T04:48,,qwen_smoke,Qwen/Qwen2.5-7B-Instruct,,si_basic,0,1,data/sample/sample_dev.jsonl,9,33.33,66.67,66.67,55.56,6b79abf,
 2026-10-09T05:07,,gemma3_4b_si,google/gemma-3-4b-it,,si_basic,0,1,/kaggle/input/datasets/chamaniniroshani/ape-llama-data/eval_all.jsonl,955,37.12,64.00,81.50,60.87,5a6e31b,
 2026-10-09T05:39,member1,qwen3_4b_si,Qwen/Qwen3-4B,,si_basic,0,1,/kaggle/input/datasets/chamaniniroshani/ape-llama-data/eval_all.jsonl,955,30.09,56.50,65.50,50.70,5a6e31b,
+2026-10-09T06:11,chamani,qwen25_7b_si,Qwen/Qwen2.5-7B-Instruct,,si_basic,0,1,data/eval_all.jsonl,955,23.60,39.50,63.00,42.03,5a6e31b,baseline zero-shot eval_all v2
