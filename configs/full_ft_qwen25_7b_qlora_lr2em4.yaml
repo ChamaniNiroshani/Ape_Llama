@@ -1,0 +1,42 @@
+name: ft_qwen25_7b_qlora_lr2em4
+seed: 42
+model:
+  name_or_path: Qwen/Qwen2.5-7B-Instruct
+  revision: null
+  dtype: float16
+  load_in_4bit: true
+  adapter_path: null
+  trust_remote_code: false
+prompt:
+  template: si_basic
+  fewshot_k: 0
+  fewshot_file: null
+  use_chat_template: auto
+  chat_template_kwargs: {}
+inference:
+  batch_size: 2
+  max_length: 2048
+  permutations: 1
+data:
+  answer_base: auto
+output:
+  answer_base: 1
+train:
+  train_file: data/dev_train.jsonl
+  eval_file: null
+  output_dir: outputs/full_ft_qwen25_7b_qlora_lr2em4
+  epochs: 2
+  learning_rate: 0.0002
+  batch_size: 2
+  grad_accum: 8
+  lora_r: 16
+  lora_alpha: 32
+  lora_dropout: 0.05
+  target_modules:
+  - q_proj
+  - k_proj
+  - v_proj
+  - o_proj
+  gradient_checkpointing: true
+  rotate_options: true
+  logging_steps: 10
