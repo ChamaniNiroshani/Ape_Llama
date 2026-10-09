@@ -13,6 +13,11 @@ dev_train rows are copied unchanged (already balanced, official format).
         --dev-heldout data/dev_heldout.jsonl --public data/public_dataset.jsonl --out-dir data
     -> data/train_all.jsonl   (dev_train + public easy/medium/hard)
     -> data/train_easy.jsonl  (dev_train + public easy only)
+    -> data/pub_heldout.jsonl (public medium + hard, --pub-heldout each; NEVER trained on)
+    -> data/eval_all.jsonl    (dev_heldout + pub_heldout: easy/medium/hard -> one macro score)
+
+The official dev set is easy-only but the test has easy/medium/hard, so medium/hard
+are measured on a held-out slice of the public data (rough proxy, different source).
 """
 
 from __future__ import annotations
@@ -97,6 +102,7 @@ def main(argv=None) -> int:
     ap.add_argument("--public", required=True)
     ap.add_argument("--out-dir", default="data")
     ap.add_argument("--seed", type=int, default=42)
+    ap.add_argument("--pub-heldout", type=int, default=200, help="public medium AND hard questions held out for eval (each)")
     args = ap.parse_args(argv)
 
     dev_norm = {norm(r["question"]) for r in load_questions(args.dev)}
@@ -106,7 +112,34 @@ def main(argv=None) -> int:
     dtr = dev_train_rows(args.dev_train, held_norm, stats)
     print(f"public kept {len(pub)}, dev_train kept {len(dtr)}  {dict(stats)}")
 
+    # hold out public medium/hard for evaluation (taken from the already-shuffled list, seed fixed)
+    held, rest = [], []
+    want = {"medium": args.pub_heldout, "hard": args.pub_heldout}
+    picked = list(range(len(pub)))
+    random.Random(args.seed).shuffle(picked)  # random pick, not the first N in file order
+    chosen = set()
+    for i in picked:
+        lv = pub[i]["level"]
+        if want.get(lv, 0) > 0:
+            want[lv] -= 1
+            chosen.add(i)
+    for i, r in enumerate(pub):
+        if i in chosen:
+            held.append(r)
+        else:
+            rest.append(r)
+    pub = rest
+    held_eval = held
+    dev_held = [{
+        "id": f"devheld_{r['id']}", "question": r["question"], "choices": r["options"],
+        "answer": r["gold"] + 1, "level": r["level"], "source": "dev_heldout",
+    } for r in load_questions(args.dev_heldout)]
+
     out = Path(args.out_dir)
+    write_jsonl(held_eval, out / "pub_heldout.jsonl")
+    report("pub_heldout.jsonl", held_eval)
+    write_jsonl(dev_held + held_eval, out / "eval_all.jsonl")
+    report("eval_all.jsonl", dev_held + held_eval)
     sets = {"train_all.jsonl": dtr + pub, "train_easy.jsonl": dtr + [r for r in pub if r["level"] == "easy"]}
     for name, rows in sets.items():
         write_jsonl(rows, out / name)
