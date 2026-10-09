@@ -162,6 +162,13 @@ def load_questions(path: str | Path, answer_base="auto") -> list[dict]:
         else:
             r["gold"] = g - base
         if r["gold"] is not None and not 0 <= r["gold"] < len(r["options"]):
+            # data quirk: some rows store the option TEXT as the answer (e.g. answer 24, choices [..,"24",..])
+            raw = str(r["gold"] + base)
+            hits = [i for i, o in enumerate(r["options"]) if str(o).strip().lstrip("0") == raw.lstrip("0")]
+            if len(hits) == 1:
+                print(f"[data] {path}: record {r['id']} answer {raw} matched option text -> option {hits[0] + 1}")
+                r["gold"] = hits[0]
+                continue
             raise ValueError(
                 f"{path}: record {r['id']} gold {r['gold'] + base} out of range "
                 f"for {len(r['options'])} options (answer_base={base})"
