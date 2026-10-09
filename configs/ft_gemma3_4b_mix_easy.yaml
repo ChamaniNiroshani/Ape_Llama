@@ -1,0 +1,21 @@
+# Data-mix experiment (Oct 9 night): same settings, only train_file changes.
+#   mix_all = dev_train + public (easy/medium/hard)   mix_easy = dev_train + public easy   mix_devtrain = dev_train only
+# Gemma-3-4B QLoRA. Adapter -> HF org ape-llama-sinmmlu/ft_gemma3_4b_mix_easy (private).
+model:
+  name_or_path: google/gemma-3-4b-it
+  load_in_4bit: true
+prompt:
+  template: si_basic        # must match the predict config
+train:
+  train_file: data/train_easy.jsonl
+  eval_file: data/eval_all.jsonl
+  output_dir: outputs/ft_gemma3_4b_mix_easy
+  epochs: 2
+  learning_rate: 2.0e-4
+  batch_size: 2
+  grad_accum: 8
+  lora_r: 16
+  lora_alpha: 32
+inference:
+  batch_size: 4
+  max_length: 1024
