@@ -178,13 +178,14 @@ def load_questions(path: str | Path, answer_base="auto") -> list[dict]:
 
 def prediction_row(record: dict, answer: str) -> dict:
     """One line of predictions.jsonl in the official Codabench format:
-    {"q_no":1,"subject":"Arts","category":"humanities","level":"easy","answer":"2"}
+    {"q_no":"1","subject":"Arts","category":"humanities","level":"easy","answer":"2"}
     Files without q_no (our own sample/train data) fall back to an "id" key."""
     level = record["level_raw"] if record.get("level_raw") is not None else record["level"]
+    s = lambda v: "" if v is None else str(v)  # rules: every value is a string, e.g. "q_no": "1"
     if record.get("q_no") is not None:
-        return {"q_no": record["q_no"], "subject": record.get("subject"), "category": record.get("category"),
-                "level": level, "answer": answer}
-    return {"id": record["id"], "level": level, "answer": answer}
+        return {"q_no": s(record["q_no"]), "subject": s(record.get("subject")), "category": s(record.get("category")),
+                "level": s(level), "answer": s(answer)}
+    return {"id": s(record["id"]), "level": s(level), "answer": s(answer)}
 
 
 def match_key(d: dict):

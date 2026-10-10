@@ -1,0 +1,15 @@
+# Prompt test (Oct 10, M1): mix_all adapter, eval only (no training).
+# template: si_teacher (teacher system prompt). Training used si_basic, so this may lose points.
+# Compare Easy with pt_mix_all_base. Adapter is downloaded to adapters/ by notebooks/kaggle_eval_run.ipynb.
+model:
+  name_or_path: google/gemma-3-4b-it
+  load_in_4bit: true
+  adapter_path: adapters/ft_gemma3_4b_mix_all
+prompt:
+  template: si_teacher
+  fewshot_k: 0
+  fewshot_file: null
+inference:
+  batch_size: 4
+  max_length: 1024
+  permutations: 1
