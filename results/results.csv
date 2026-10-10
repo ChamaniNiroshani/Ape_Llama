@@ -7,3 +7,4 @@ time,who,config,model,adapter,template,fewshot_k,permutations,data_file,n,easy,m
 2026-10-09T17:17,Kumodhi,ft_qwen25_7b_qlora_lr1em4,Qwen/Qwen2.5-7B-Instruct,/kaggle/working/Ape_Llama/outputs/full_ft_qwen25_7b_qlora_lr2em4/adapter,si_basic,0,1,/kaggle/input/datasets/chamaniniroshani/ape-llama-data/dev_heldout.jsonl,555,34.23,nan,nan,34.23,22b782c-dirty,full_ft_qwen25_7b_lr2em4
 2026-10-09T19:25,chamani,ft_gemma3_4b_mix_devtrain,google/gemma-3-4b-it,outputs/ft_gemma3_4b_mix_devtrain/adapter,si_basic,0,1,data/eval_all.jsonl,955,40.00,66.00,81.50,62.50,2fd3438,after training
 2026-10-10T10:05,member2,ft_gemma3_4b_mix_easy,google/gemma-3-4b-it,outputs/ft_gemma3_4b_mix_easy/adapter,si_basic,0,1,data/eval_all.jsonl,955,38.38,79.00,88.50,68.63,9d5d071,after training
+2026-10-10T10:56,member2,pt_mix_all_base,google/gemma-3-4b-it,adapters/ft_gemma3_4b_mix_all,si_basic,0,1,data/dev_heldout.jsonl,555,40.18,nan,nan,40.18,150c7b0,
