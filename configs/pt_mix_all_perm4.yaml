@@ -1,10 +1,7 @@
-# Prompt test (Oct 10, M1): mix_all adapter, eval only (no training).
-# perms: average over 4 cyclic option orders (removes the option-4 bias).
-# Compare Easy with pt_mix_all_base. Adapter is downloaded to adapters/ by notebooks/kaggle_eval_run.ipynb.
 model:
   name_or_path: google/gemma-3-4b-it
   load_in_4bit: true
-  adapter_path: adapters/ft_gemma3_4b_mix_all
+  adapter_path: adapters/ft_gemma3_4b_mix_all/adapter
 prompt:
   template: si_basic
   fewshot_k: 0

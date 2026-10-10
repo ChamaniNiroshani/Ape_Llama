@@ -9,3 +9,7 @@ time,who,config,model,adapter,template,fewshot_k,permutations,data_file,n,easy,m
 2026-10-10T10:05,member2,ft_gemma3_4b_mix_easy,google/gemma-3-4b-it,outputs/ft_gemma3_4b_mix_easy/adapter,si_basic,0,1,data/eval_all.jsonl,955,38.38,79.00,88.50,68.63,9d5d071,after training
 2026-10-10T10:56,member2,pt_mix_all_base,google/gemma-3-4b-it,adapters/ft_gemma3_4b_mix_all,si_basic,0,1,data/dev_heldout.jsonl,555,40.18,nan,nan,40.18,150c7b0,
 2026-10-10T04:00,member1,ft_gemma3_4b_mix_all,google/gemma-3-4b-it,outputs/ft_gemma3_4b_mix_all/adapter,si_basic,0,1,data/eval_all.jsonl,955,38.20,81.00,91.00,70.07,2fd3438,after training (1 epoch); added by hand from the Kaggle log - notebook push failed; time approx
+2026-10-10T18:12,member1,pt_mix_all_base,google/gemma-3-4b-it,adapters/ft_gemma3_4b_mix_all/adapter,si_basic,0,1,data/dev_heldout.jsonl,555,40.18,nan,nan,40.18,d69c965-dirty,
+2026-10-10T18:31,member1,pt_mix_all_perm4,google/gemma-3-4b-it,adapters/ft_gemma3_4b_mix_all/adapter,si_basic,0,4,data/dev_heldout.jsonl,555,41.44,nan,nan,41.44,d69c965-dirty,
+2026-10-10T18:47,member1,pt_mix_all_fewshot3,google/gemma-3-4b-it,adapters/ft_gemma3_4b_mix_all/adapter,si_basic,3,1,data/dev_heldout.jsonl,555,39.64,nan,nan,39.64,d69c965-dirty,
+2026-10-10T18:54,member1,pt_mix_all_teacher,google/gemma-3-4b-it,adapters/ft_gemma3_4b_mix_all/adapter,si_teacher,0,1,data/dev_heldout.jsonl,555,38.02,nan,nan,38.02,d69c965-dirty,
