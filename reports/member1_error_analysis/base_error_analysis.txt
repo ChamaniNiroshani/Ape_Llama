@@ -1,0 +1,27 @@
+[data] /kaggle/working/Ape_Llama/data/dev_heldout.jsonl: record row_00853 answer 24 matched option text -> option 3
+level=easy  questions=555  accuracy=40.2%
+
+subject                             n  wrong   acc%
+Christianity                       31     25   19.4
+dancing                            27     20   25.9
+History                            40     27   32.5
+Sinhala language and literature    54     36   33.3
+Eastern music                      44     29   34.1
+Catholicism                        44     28   36.4
+Arts                               26     16   38.5
+Buddhism                           43     26   39.5
+Islam                              41     24   41.5
+Geography                          40     21   47.5
+Civics                             29     15   48.3
+drama and Theatre                  37     19   48.6
+Health and Physical Science        47     22   53.2
+science                            52     24   53.8
+
+answer number:  predicted vs correct  (big gap = position bias)
+  1: predicted  112   correct  143
+  2: predicted  126   correct  150
+  3: predicted  157   correct  146
+  4: predicted  160   correct  116
+
+-> /kaggle/working/Ape_Llama/outputs/pt_mix_all_base/errors_by_subject_easy.csv
+
