@@ -2,7 +2,7 @@
 
 Codabench wants predictions.zip containing predictions.jsonl at the top level
 (no folder inside the zip), one line per question (official format):
-    {"q_no":1,"subject":"Arts","category":"humanities","level":"easy","answer":"2"}
+    {"q_no":"1","subject":"Arts","category":"humanities","level":"easy","answer":"2"}
 
     python tools/make_submission.py --pred outputs/final/test.predictions.jsonl --test data/test.jsonl
 """
@@ -27,6 +27,9 @@ def validate(pred_rows: list[dict], expected: list[dict] | None = None) -> list[
         for key in required:
             if key not in p:
                 problems.append(f"line {i + 1}: missing '{key}'")
+        bad = [k for k in required if k in p and not isinstance(p[k], str)]
+        if bad:
+            problems.append(f"line {i + 1}: values must be strings (rules), not: {bad}")
         if not isinstance(p.get("answer"), str) or not p.get("answer", "").isdigit():
             problems.append(f"line {i + 1}: answer must be a digit string like \"2\", got {p.get('answer')!r}")
         if "q_no" not in p and "id" not in p:
