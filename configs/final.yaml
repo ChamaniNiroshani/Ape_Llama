@@ -1,0 +1,18 @@
+# FINAL system (Gate 2 draft, Oct 10). Test day: bash run.sh configs/final.yaml <test file>
+# Current best: Gemma-3-4B-it + QLoRA adapter trained on train_all (mix_all, 1 epoch, r16, LR 2e-4).
+#   eval: dev_heldout Easy 40.18 (pt_mix_all_base, rehearsal identical) | eval_all E/M/H 38.2/81.0/91.0
+# To change after M1 (prompt tests) / M3 (r32): only adapter_path, template/fewshot_k or permutations.
+# TODO Gate 2: pin model.revision to the commit hash printed by the submit notebook.
+model:
+  name_or_path: google/gemma-3-4b-it
+  revision: null
+  load_in_4bit: true
+  adapter_path: adapters/ft_gemma3_4b_mix_all   # HF: ape-llama-sinmmlu/ft_gemma3_4b_mix_all (adapter/ sub-folder)
+prompt:
+  template: si_basic        # same prompt as training
+  fewshot_k: 0
+  fewshot_file: null
+inference:
+  batch_size: 4
+  max_length: 1024
+  permutations: 1
