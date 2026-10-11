@@ -1,7 +1,7 @@
-# FINAL system (Gate 2 draft, Oct 10). Test day: bash run.sh configs/final.yaml <test file>
+# FINAL system (Gate 2, Oct 11). Test day: bash run.sh configs/final.yaml <test file>
 # Current best: Gemma-3-4B-it + QLoRA adapter trained on train_all (mix_all, 1 epoch, r16, LR 2e-4).
 #   eval: dev_heldout Easy 40.18 (pt_mix_all_base, rehearsal identical) | eval_all E/M/H 38.2/81.0/91.0
-# To change after M1 (prompt tests) / M3 (r32): only adapter_path, template/fewshot_k or permutations.
+# Gate 2 decisions: data train_all (Oct 10) | LR 2e-4 (M3) | LoRA r16 (M3: r32 no gain) | prompt si_basic, perms 1 (M1: perm4 +1.26 < +2 rule).
 # TODO Gate 2: pin model.revision to the commit hash printed by the submit notebook.
 model:
   name_or_path: google/gemma-3-4b-it
