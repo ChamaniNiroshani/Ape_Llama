@@ -178,12 +178,16 @@ def load_questions(path: str | Path, answer_base="auto") -> list[dict]:
 
 def prediction_row(record: dict, answer: str) -> dict:
     """One line of predictions.jsonl in the official Codabench format:
-    {"q_no":"1","subject":"Arts","category":"humanities","level":"easy","answer":"2"}
+    {"q_no":1,"subject":"Arts","category":"humanities","level":"easy","answer":"2"}
     Files without q_no (our own sample/train data) fall back to an "id" key."""
     level = record["level_raw"] if record.get("level_raw") is not None else record["level"]
-    s = lambda v: "" if v is None else str(v)  # rules: every value is a string, e.g. "q_no": "1"
+    # Codabench example: {"q_no":1,"subject":"Arts","category":"humanities","level":"easy","answer":"2"}
+    # -> q_no is a number, every other value a string.
+    s = lambda v: "" if v is None else str(v)
     if record.get("q_no") is not None:
-        return {"q_no": s(record["q_no"]), "subject": s(record.get("subject")), "category": s(record.get("category")),
+        q = record["q_no"]
+        q = int(q) if str(q).strip().isdigit() else s(q)
+        return {"q_no": q, "subject": s(record.get("subject")), "category": s(record.get("category")),
                 "level": s(level), "answer": s(answer)}
     return {"id": s(record["id"]), "level": s(level), "answer": s(answer)}
 

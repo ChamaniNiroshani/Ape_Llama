@@ -121,7 +121,7 @@ def test_prediction_line_matches_official_format(tmp_path):
     rec = load_questions(p)[0]
     line = prediction_row(rec, "2")
     assert json.dumps(line, separators=(",", ":")) == \
-        '{"q_no":"1","subject":"Arts","category":"humanities","level":"easy","answer":"2"}'  # rules: all strings
+        '{"q_no":1,"subject":"Arts","category":"humanities","level":"easy","answer":"2"}'  # Codabench format
     assert validate([line], [rec]) == []
     # same q_no in a different subject is a different question, not a duplicate
     other = dict(line, subject="Music")

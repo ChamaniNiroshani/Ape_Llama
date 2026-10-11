@@ -1,0 +1,22 @@
+# v2 data (Oct 11): same as ft_gemma3_4b_mix_all, ONLY train_file + eval_file change.
+#   train_all_v2 = train_all + M2 O/L+A/L past papers (tools/add_olal.py). Run with EPOCHS=1.
+#   eval_v2 = dev_heldout (easy) + olal_heldout (real medium/hard). Compare with pt_mix_all_base on eval_v2.
+# Gemma-3-4B QLoRA. Adapter -> HF org ape-llama-sinmmlu/ft_gemma3_4b_mix_all_v2 (private).
+model:
+  name_or_path: google/gemma-3-4b-it
+  load_in_4bit: true
+prompt:
+  template: si_basic        # must match the predict config
+train:
+  train_file: data/train_all_v2.jsonl
+  eval_file: data/eval_v2.jsonl
+  output_dir: outputs/ft_gemma3_4b_mix_all_v2
+  epochs: 2
+  learning_rate: 2.0e-4
+  batch_size: 2
+  grad_accum: 8
+  lora_r: 16
+  lora_alpha: 32
+inference:
+  batch_size: 4
+  max_length: 1024
