@@ -82,3 +82,23 @@ M2 result (mix_all, dev_heldout Easy **40.18**): weakest subjects are Sri Lanka�
 - [ ] How the organisers get the adapter (HF repo is private).
 - [ ] Add the missing `mix_all` / `mix_easy` rows to `results.csv`.
 - [ ] Oct 12: first Codabench submission with `ape-llama-submit`.
+
+---
+
+## 2026-10-11 · Gate 2 – final system frozen 🔒
+
+### ✅ Task 9: Final decisions
+| Card | Result | Decision |
+|---|---|---|
+| Data mix | equal Easy, best Med/Hard | `train_all` |
+| LR (M3) | 1e-4 ≈ 2e-4 | 2e-4 |
+| LoRA size (M3) | r32: E 38.2 / M 79.0 / H 91.5 vs r16: 38.2 / 81.0 / 91.0 | r16 |
+| Prompt (M1) | base 40.18 · perm4 41.44 · fewshot3 39.64 · teacher 38.02 | `si_basic`, perms 1 (perm4 +1.26 < +2 rule) |
+
+- `configs/final.yaml` = Gemma-3-4B-it + `mix_all` adapter + si_basic, perms 1. `configs/final_perm4.yaml` = same with perms 4 (test-phase candidate).
+- Final rehearsal with `final.yaml`: **40.18 %** (same as the eval run).
+- Pinned: base `093f9f38…`, adapter `5b7e0b17…`. `MANIFEST.md` filled (TODO: exact adapter params, M2's AI-data details, adapter access).
+
+### 🔜 Test phase plan (Oct 12–27, 3 submissions/day)
+- Oct 12: #1 `final`, #2 `final_perm4`.
+- Next: `mix_all_v2` (M2's new data for the weak subjects) → overlap check → train (M3) → submit if better.

@@ -1,40 +1,53 @@
-# Model manifest (fill in before the Oct 28 final submission)
+# Model manifest
+
+Status: **Gate 2 (Oct 11)** – filled for the frozen system. Items marked TODO are completed before the Oct 28 code submission.
 
 ## Final run
 
 | Field | Value |
 |---|---|
-| Team | |
-| Selected Codabench submission | |
-| Git commit / tag | |
-| Command | `bash run.sh configs/<final>.yaml data/test.jsonl` |
-| Hardware used | e.g. Kaggle 2× T4, CUDA x.y |
-| Runtime | |
+| Team | Ape_Llama |
+| Selected Codabench submission | TODO (test phase Oct 12–27) |
+| Git commit / tag | tag `gate2` (TODO: update if the final submission changes) |
+| Command | `bash run.sh configs/final.yaml <test questions file>` |
+| Hardware used | Kaggle 2× NVIDIA T4 (16 GB), notebook `notebooks/kaggle_submit_run.ipynb` |
+| Runtime | ~8–9 min for 555 questions (incl. model download) |
 
 ## Models loaded at inference (8B limit)
 
-Counted with `python tools/count_params.py <base> --adapter <adapter dir>`.
-
 | Component | Source (HF id + revision) | Release date | Parameters |
 |---|---|---|---|
-| Base model | | (must be before 2026-10-01) | |
-| LoRA adapter | | | |
-| **Total** | | | **≤ 8,000,000,000** |
+| Base model | `google/gemma-3-4b-it` @ `093f9f388b31de276ce2de164bdc2081324b9767` | March 2025 (before 2026-10-01 ✅) | ~4.3 B |
+| LoRA adapter | `ape-llama-sinmmlu/ft_gemma3_4b_mix_all` @ `5b7e0b17c1ddbc8b11b57b1fa6bfe36a90e43e54` (files in `adapter/`) | trained Oct 9–10, 2026 | ~9 M (r=16, q/k/v/o) – TODO exact count with `tools/count_params.py` |
+| **Total** | | | **≈ 4.3 B ≤ 8,000,000,000 ✅** |
+
+- One base + one adapter. No ensemble, no router, no retrieval.
+- The base is loaded in 4-bit (NF4) for speed; the parameter count above is the original (unquantised) count, as the rules require.
+- Adapter access for verification: TODO – make the adapter repo public (weights only, no data) or share it with the organisers before Oct 28.
 
 ## Training data
 
-| Source | Size | Public? | Notes |
+| Source | Size (rows) | Public? | Notes |
 |---|---|---|---|
-| | | | |
+| SinhalaMMLU dev split (organisers), our 70 % train part `dev_train` | 1,296 | provided by the task | seed-42 split; the other 30 % (`dev_heldout`, 555) is used only for evaluation |
+| Public Sinhala MCQ dataset collected by M2 | 7,703 (after cleaning) | public sources + generated | duplicates, broken rows and anything overlapping dev removed; options shuffled (seed 42) |
+| **`train_all.jsonl`** | **8,999** | | the final adapter was trained on this file (1 epoch) |
 
-Closed APIs used to generate training data: **No / Yes** (which model, what for)
+Closed APIs used to generate training data: **Yes** – part of the public dataset (mainly medium/hard questions) was generated with a closed chat model. TODO (M2): model name(s) + version, number of generated questions, how they were made (prompt / source text).
+No test questions were used for training, tuning or prompt design.
+
+## Training setup
+
+- QLoRA: base in 4-bit NF4, LoRA r=16, α=32, dropout 0.05, target q/k/v/o, LR 2e-4, batch 2 × grad-accum 8, 1 epoch, seed 42, options rotated during training.
+- Config: `configs/ft_gemma3_4b_mix_all.yaml` (run with `EPOCHS=1` via `notebooks/kaggle_train_run.ipynb`).
 
 ## Inference
 
-- Prompt template:
-- Few-shot: k = , from `data/dev_train.jsonl`
-- Decoding: logit scoring over option labels (deterministic), permutations =
+- Prompt template: `si_basic` (Sinhala instruction, same as training), chat template of the model.
+- Few-shot: k = 0
+- Decoding: logit scoring over option labels "1"–"4" (deterministic), permutations = 1
 - No internet, no retrieval, no human in the loop.
+- Reproducibility check: rehearsal on dev_heldout (answers removed) → `run.sh` → predictions.zip → **40.18 %** Easy, identical across three runs.
 
 ## Citation
 

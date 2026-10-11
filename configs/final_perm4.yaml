@@ -3,10 +3,10 @@
 # Current best: Gemma-3-4B-it + QLoRA adapter trained on train_all (mix_all, 1 epoch, r16, LR 2e-4).
 #   eval: dev_heldout Easy 40.18 (pt_mix_all_base, rehearsal identical) | eval_all E/M/H 38.2/81.0/91.0
 # To change after M1 (prompt tests) / M3 (r32): only adapter_path, template/fewshot_k or permutations.
-# TODO Gate 2: pin model.revision to the commit hash printed by the submit notebook.
+# Adapter commit on HF: 5b7e0b17c1ddbc8b11b57b1fa6bfe36a90e43e54 (Oct 11).
 model:
   name_or_path: google/gemma-3-4b-it
-  revision: null
+  revision: 093f9f388b31de276ce2de164bdc2081324b9767   # pinned Oct 11 (HF main at Gate 2)
   load_in_4bit: true
   adapter_path: adapters/ft_gemma3_4b_mix_all   # HF: ape-llama-sinmmlu/ft_gemma3_4b_mix_all (adapter/ sub-folder)
 prompt:
