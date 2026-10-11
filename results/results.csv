@@ -14,3 +14,4 @@ time,who,config,model,adapter,template,fewshot_k,permutations,data_file,n,easy,m
 2026-10-10T18:47,member1,pt_mix_all_fewshot3,google/gemma-3-4b-it,adapters/ft_gemma3_4b_mix_all/adapter,si_basic,3,1,data/dev_heldout.jsonl,555,39.64,nan,nan,39.64,d69c965-dirty,
 2026-10-10T18:54,member1,pt_mix_all_teacher,google/gemma-3-4b-it,adapters/ft_gemma3_4b_mix_all/adapter,si_teacher,0,1,data/dev_heldout.jsonl,555,38.02,nan,nan,38.02,d69c965-dirty,
 2026-10-10T18:43,member3,ft_gemma3_4b_mix_all_r32,google/gemma-3-4b-it,outputs/ft_gemma3_4b_mix_all_r32/adapter,si_basic,0,1,data/eval_all.jsonl,955,38.20,79.00,91.50,69.57,150c7b0-dirty,
+2026-10-11T21:11,chamani,ft_gemma3_4b_mix_all_v2,google/gemma-3-4b-it,outputs/ft_gemma3_4b_mix_all_v2/adapter,si_basic,0,1,data/eval_v2.jsonl,855,39.28,37.33,77.33,51.32,b47f100-dirty,after training
