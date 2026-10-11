@@ -49,6 +49,15 @@ No test questions were used for training, tuning or prompt design.
 - No internet, no retrieval, no human in the loop.
 - Reproducibility check: rehearsal on dev_heldout (answers removed) → `run.sh` → predictions.zip → **40.18 %** Easy, identical across three runs.
 
+## Organiser clarifications (parameter limit)
+
+| Date | Question | Answer (organisers) |
+|---|---|---|
+| Oct 2026 | Do unused vision/audio encoders of a multimodal base count towards 8B? | No – only the parts used at inference count. Gemma-3-4B is used text-only (~3.9 B). |
+| Oct 11, 2026 (WhatsApp, Nirasha) | One base (Gemma-3-4B) + several LoRA adapters: is the base counted once or once per adapter? | "The base model is counted only once. Only needs having a base model less than 8B." |
+
+Screenshots of these answers are kept by the team lead (Chamani). If a multi-adapter ensemble is used in the final system, the table "Models loaded at inference" will list every adapter.
+
 ## Citation
 
 Pramodya et al., *SinhalaMMLU: A Comprehensive Benchmark for Evaluating Multitask
