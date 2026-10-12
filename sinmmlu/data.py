@@ -25,7 +25,23 @@ LETTERS = "ABCDEFGH"
 
 
 def read_jsonl(path: str | Path) -> list[dict]:
-    """Read JSON Lines, or a single JSON array (the official dev file is an array)."""
+    """Read JSON Lines, or a single JSON array (the official dev file is an array).
+
+    A folder is also accepted: the official TEST release is a folder tree
+    (easy/ medium/ hard/, one JSON array per subject). All *.json / *.jsonl
+    files under it are read in sorted path order and concatenated.
+    """
+    if Path(path).is_dir():
+        files = sorted(
+            f for f in Path(path).rglob("*")
+            if f.suffix in (".json", ".jsonl") and not any(part.startswith(".") for part in f.parts)
+        )
+        if not files:
+            raise ValueError(f"{path}: folder has no .json/.jsonl files")
+        rows = []
+        for f in files:
+            rows.extend(read_jsonl(f))
+        return rows
     text = Path(path).read_text(encoding="utf-8-sig")
     if text.lstrip().startswith("["):
         try:
@@ -193,10 +209,11 @@ def prediction_row(record: dict, answer: str) -> dict:
 
 
 def match_key(d: dict):
-    """Key that links a prediction line to its question: (subject, q_no) in the
-    official format (q_no may restart per subject), else the id."""
+    """Key that links a prediction line to its question: (subject, level, q_no) in
+    the official format (q_no restarts per subject file, and the TEST set has the
+    same subject in several levels), else the id."""
     if d.get("q_no") is not None:
-        return ("q", str(d.get("subject")), str(d["q_no"]))
+        return ("q", str(d.get("subject")), str(d.get("level") or "").strip().lower(), str(d["q_no"]))
     return ("id", str(d["id"]))
 
 

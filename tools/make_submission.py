@@ -35,6 +35,9 @@ def validate(pred_rows: list[dict], expected: list[dict] | None = None) -> list[
             problems.append(f"line {i + 1}: wrong value types (Codabench format): {bad}")
         if not isinstance(p.get("answer"), str) or not p.get("answer", "").isdigit():
             problems.append(f"line {i + 1}: answer must be a digit string like \"2\", got {p.get('answer')!r}")
+        elif "q_no" in p and p["answer"] not in ("1", "2", "3", "4"):
+            # Codabench: "four options (1-4) and exactly one correct answer"
+            problems.append(f"line {i + 1}: answer must be 1-4 (Codabench rule), got {p['answer']!r}")
         if "q_no" not in p and "id" not in p:
             continue
         k = match_key(p)

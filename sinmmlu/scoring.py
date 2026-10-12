@@ -32,6 +32,12 @@ def label_token_id(tokenizer, prompt: str, label: str) -> int:
     return f_ids[k]
 
 
+# Codabench Data page: "Each question has four options (1-4) and exactly one correct
+# answer." A few test items carry extra (often empty) choices, so only options 1-4 are
+# shown, scored and rotated, so the answer is always "1".."4" (also avoids the "1"/"10" token clash).
+MAX_SCORED = 4
+
+
 def _rotations(n: int, count: int) -> list[int]:
     count = max(1, min(count, n))
     return [round(i * n / count) % n for i in range(count)]
@@ -61,8 +67,9 @@ class Scorer:
 
     def _build(self, record: dict, shift: int) -> tuple[str, list[int]]:
         p = self.cfg["prompt"]
-        n = len(record["options"])
-        options = record["options"][shift:] + record["options"][:shift]
+        opts = record["options"][:MAX_SCORED]
+        n = len(opts)
+        options = opts[shift:] + opts[:shift]
         fewshot = select_fewshot(record, self.pool, p["fewshot_k"])
         msgs = build_messages(record, p["template"], fewshot, options)
         text, prefix = render_prompt(self.tok, msgs, p["use_chat_template"], p["chat_template_kwargs"])
@@ -91,11 +98,11 @@ class Scorer:
 
         jobs = []  # (record index, shift, prompt, label ids)
         for i, r in enumerate(records):
-            for shift in _rotations(len(r["options"]), n_perm):
+            for shift in _rotations(min(len(r["options"]), MAX_SCORED), n_perm):
                 text, ids = self._build(r, shift)
                 jobs.append((i, shift, text, ids))
 
-        totals = [torch.zeros(len(r["options"])) for r in records]
+        totals = [torch.zeros(min(len(r["options"]), MAX_SCORED)) for r in records]
         counts = [0] * len(records)
 
         iterator = range(0, len(jobs), bs)
