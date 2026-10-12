@@ -102,3 +102,60 @@ M2 result (mix_all, dev_heldout Easy **40.18**): weakest subjects are Sri Lanka�
 ### 🔜 Test phase plan (Oct 12–27, 3 submissions/day)
 - Oct 12: #1 `final`, #2 `final_perm4`.
 - Next: `mix_all_v2` (M2's new data for the weak subjects) → overlap check → train (M3) → submit if better.
+
+### ✅ Task 10: v2 data + Codabench format (Oct 11, evening)
+- M2's O/L–A/L past papers (3,776 rows) → `tools/add_olal.py`: cleaned, deduplicated, options shuffled → 3,368 rows into `train_all_v2.jsonl` (12,367) + 300 held out as `olal_heldout.jsonl` (150 medium + 150 hard, real exam questions) → `eval_v2.jsonl` (855).
+- Trained `ft_gemma3_4b_mix_all_v2` (1 epoch, ~7 h, Kaggle). Training eval on eval_v2: E 39.28 / M 37.33 / H 77.33.
+- Codabench Data page shows `"q_no":1` as a number → `prediction_row` writes q_no as int, everything else as string; validator updated. Dev Phase submission accepted.
+- Organiser clarification (Nirasha, WhatsApp): with one base + several LoRA adapters, the base is counted once → adapter ensembles are allowed. Added to MANIFEST.
+- New configs: `ft_gemma3_4b_mix_all_seed7` (ensemble member), `pt_mix_all_v2_{base,perm4}`, `final_v2`, `final_v2_perm4`.
+
+---
+
+## 2026-10-12 · Test phase, day 1 🚀
+
+### ✅ Task 11: Test set download + checks
+- Official test set from HF (`SinhalaMMLU-SharedTask/Sinhala-MMLU-SharedTask-Test-Dataset`): **2,146 questions** (easy 578 / medium 1,105 / hard 463), 39 JSON files in `easy/ medium/ hard/` folders. Kept only in `data/test/` (git-ignored) and a **private** Kaggle dataset `ape-llama-test`.
+- **Overlap check** (`tools/overlap_check.py`, counts only, no question printed): same question + same options as training data → `train_all` + `dev_train` (final adapter) = **0**, `train_all_v2` = **1** (medium). 40 test items share only a short generic question text with different options (not duplicates). Recorded in MANIFEST.
+
+### ✅ Task 12: Test-set format fixes (would have crashed the run)
+- The test set is a **folder**, not one file → `read_jsonl` reads a folder (all JSON files, sorted).
+- The same subject appears in several levels, so `q_no` repeats (320 duplicates on subject + q_no) → prediction key is now **(subject, level, q_no)**; all 2,146 unique.
+- 57 test items have 5–10 choices (often empty) and 71 have all-empty choices. Codabench Data page: "four options (1-4)" → only options 1–4 are shown, scored and rotated; answers are always "1"–"4"; validator rejects anything else. (Labels "10"+ would also clash with "1" and crash scoring.) 4-option questions (97 %) are unchanged.
+- Commit `f64a4b2`. Asked Nirasha to confirm the 5+ choice questions.
+
+### ✅ Task 13: Submission #1 `final` → **37.14 macro**
+| Level | Test (Codabench) | Local estimate | Trust |
+|---|---|---|---|
+| Easy | **39.62** (229/578) | dev_heldout 40.18 | ✅ |
+| Medium | **34.66** (383/1105) | olal_heldout 35.33 | ✅ |
+| Hard | **37.15** (172/463) | olal_heldout 66.00 / eval_all 91.0 | ❌ local hard far too easy |
+| **Macro** | **37.14** | | |
+
+- Pipeline is correct: test Easy ≈ dev Easy.
+- For context, the SinhalaMMLU paper's ≤8B open models score ~22–25 zero-shot (Qwen2.5-32B 36.47).
+- **Main weakness: Medium/Hard.** Training on AI-generated medium/hard questions did not transfer to real exam questions → we need more **real O/L–A/L past-paper MCQs**.
+- From now on: trust dev_heldout (Easy) and olal_heldout Medium; do not use eval_all / olal Hard for decisions.
+- All submissions are logged in `results/submissions.md`.
+
+### ✅ Task 14: eval_v2 comparison (M2 runs, predict.py)
+| System | Easy | Medium | Hard* | Macro |
+|---|---|---|---|---|
+| final | 40.18 | 35.33 | 66.00 | 47.17 |
+| v2 | 39.28 | 36.67 | 76.67 | 50.87 |
+| v2 perm4 | 39.28 | 34.67 | 78.00 | 50.65 |
+\* not reliable.
+- v2 vs final: Easy −0.9, Medium +1.3 (2 questions of 150) → passes the rule; the test (1,105 medium) decides → submission #2 `final_v2`.
+
+### ✅ Task 15: Team changes today
+- Tharushi was away in the morning → M2 (Hashini) ran both eval runs. Tharushi trains `seed7` in the afternoon (training notebook re-shared, `EPOCHS = 1`).
+- Kumodi's Kaggle GPU hours are used up until Saturday (Oct 17) → collects real past-paper MCQs (Medium/Hard) + writes the training-experiments part of the report; Colab eval notebook (`notebooks/colab_eval_run.ipynb`) for short eval runs (r32 adapter on eval_v2).
+- Fixed the eval notebook's results-push cell (quote error in f-string).
+- Kaggle hours left before reset: Chamani ~19 h, Tharushi ~7.5 h (after seed7), Hashini ~20 h.
+
+### 🔜 Open
+- [ ] #2 `final_v2` and #3 `final_perm4` → fill `results/submissions.md`.
+- [ ] Oct 13: ensemble code (final + seed7 + v2), eval on Colab/Kaggle → submit if better.
+- [ ] Oct 13: continue training v2 for a 2nd epoch (~7 h, LR 1e-4) → eval Oct 14.
+- [ ] Oct 13–19: real past papers (Hashini + Kumodi) → Oct 20–22 `v3-all` (all data incl. held-out files).
+- [ ] MANIFEST: M2's AI-data details, `requirements.lock.txt`, adapter access, param count.
