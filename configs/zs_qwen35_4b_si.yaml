@@ -1,0 +1,13 @@
+# Model screening (Oct 12): Qwen3.5-4B zero-shot (Mar 2026, Apache 2.0). Thinking off so the
+# answer number is the first token.
+model:
+  name_or_path: Qwen/Qwen3.5-4B
+  load_in_4bit: true
+prompt:
+  template: si_basic
+  chat_template_kwargs:
+    enable_thinking: false
+inference:
+  batch_size: 4
+  max_length: 1024
+  permutations: 1

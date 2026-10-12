@@ -1,0 +1,10 @@
+# Model screening (Oct 12): reference = our current base, zero-shot, same settings as the others.
+model:
+  name_or_path: google/gemma-3-4b-it
+  load_in_4bit: true
+prompt:
+  template: si_basic
+inference:
+  batch_size: 4
+  max_length: 1024
+  permutations: 1

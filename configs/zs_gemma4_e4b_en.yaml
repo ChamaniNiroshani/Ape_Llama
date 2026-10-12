@@ -1,0 +1,10 @@
+# Model screening (Oct 12): Gemma 4 E4B-it zero-shot, English instruction (closer to the workshop baseline prompt).
+model:
+  name_or_path: google/gemma-4-e4b-it
+  load_in_4bit: true
+prompt:
+  template: en_basic
+inference:
+  batch_size: 4
+  max_length: 1024
+  permutations: 1
