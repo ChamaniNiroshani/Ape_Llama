@@ -36,6 +36,12 @@ Status: **Gate 2 (Oct 11)** – filled for the frozen system. Items marked TODO 
 Closed APIs used to generate training data: **Yes** – part of the public dataset (mainly medium/hard questions) was generated with a closed chat model. TODO (M2): model name(s) + version, number of generated questions, how they were made (prompt / source text).
 No test questions were used for training, tuning or prompt design.
 
+**Test overlap check (Oct 12, `tools/overlap_check.py`, normalised exact match, counts only):**
+the test set (2,146 questions) was compared with every training file. Same question text AND same options:
+`train_all` + `dev_train` (final adapter) = **0**; `train_all_v2` (v2 adapter) = **1** (medium).
+40 test questions share only a short generic question text (17–66 characters) with a training item, but with different options, so they are not duplicates.
+Nothing in the test set was edited; no test question was read for system design.
+
 ## Training setup
 
 - QLoRA: base in 4-bit NF4, LoRA r=16, α=32, dropout 0.05, target q/k/v/o, LR 2e-4, batch 2 × grad-accum 8, 1 epoch, seed 42, options rotated during training.
@@ -46,6 +52,8 @@ No test questions were used for training, tuning or prompt design.
 - Prompt template: `si_basic` (Sinhala instruction, same as training), chat template of the model.
 - Few-shot: k = 0
 - Decoding: logit scoring over option labels "1"–"4" (deterministic), permutations = 1
+- Test input: the official test release is a folder (easy/ medium/ hard/, one JSON array per subject); `run.sh` reads the folder directly. Predictions are keyed by (subject, level, q_no) because q_no restarts per subject file.
+- Answers are always "1"–"4" (Codabench Data page: "four options (1-4) and exactly one correct answer"). 57 test items carry 5–10 choices (often empty); only the first four are shown and scored.
 - No internet, no retrieval, no human in the loop.
 - Reproducibility check: rehearsal on dev_heldout (answers removed) → `run.sh` → predictions.zip → **40.18 %** Easy, identical across three runs.
 
