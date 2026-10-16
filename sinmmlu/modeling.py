@@ -74,9 +74,14 @@ def load_model(model_cfg: dict, for_training: bool = False):
             model_cfg["name_or_path"], revision=model_cfg["revision"], trust_remote_code=model_cfg["trust_remote_code"]
         )
         kwargs["config"] = getattr(full, "text_config", full)
+        # multimodal checkpoints store the text weights as model.language_model.* ; the text-only class wants model.*
+        # (vision/audio tensors have no counterpart in the text-only model, so they are not loaded)
+        kwargs["key_mapping"] = {r"^model\.language_model\.": "model."}
         model, info = AutoModelForCausalLM.from_pretrained(model_cfg["name_or_path"], output_loading_info=True, **kwargs)
-        if info["missing_keys"]:  # a name mismatch would leave random weights and silently ruin the score
-            raise RuntimeError(f"text_only load: {len(info['missing_keys'])} weights missing, e.g. {info['missing_keys'][:5]}")
+        tied = getattr(kwargs["config"], "tie_word_embeddings", False)
+        missing = [k for k in info["missing_keys"] if not (tied and k == "lm_head.weight")]
+        if missing:  # a name mismatch would leave random weights and silently ruin the score
+            raise RuntimeError(f"text_only load: {len(missing)} weights missing, e.g. {missing[:5]}")
         print(f"[model] text_only: {type(model).__name__}, ignored {len(info['unexpected_keys'])} non-text tensors")
     else:
         model = AutoModelForCausalLM.from_pretrained(model_cfg["name_or_path"], **kwargs)
