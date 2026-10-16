@@ -1,0 +1,12 @@
+# Model screening (Oct 16): Gemma 4 E4B-it zero-shot, text-only load (vision/audio encoders never built).
+# Same as zs_gemma4_e4b_si.yaml + text_only. Check: scores must match that run (eval_v2: 52.07 / 45.33 / 82.00).
+model:
+  name_or_path: google/gemma-4-e4b-it
+  load_in_4bit: true
+  text_only: true
+prompt:
+  template: si_basic
+inference:
+  batch_size: 4
+  max_length: 1024
+  permutations: 1

@@ -23,6 +23,9 @@ DEFAULTS: dict[str, Any] = {
         "load_in_4bit": False,  # needs bitsandbytes + GPU
         "adapter_path": None,  # LoRA adapter folder (from train.py)
         "trust_remote_code": False,
+        # multimodal checkpoints (Gemma 4): build only the text model, so vision/audio encoders are never loaded
+        # (organisers: unused encoders do not count towards 8B). Fails if any text weight is missing.
+        "text_only": False,
     },
     "prompt": {
         "template": "si_basic",  # see sinmmlu/prompts.py TEMPLATES

@@ -67,7 +67,19 @@ def load_model(model_cfg: dict, for_training: bool = False):
             bnb_4bit_compute_dtype=kwargs["dtype"] if kwargs["dtype"] != torch.float32 else torch.float16,
         )
 
-    model = AutoModelForCausalLM.from_pretrained(model_cfg["name_or_path"], **kwargs)
+    if model_cfg.get("text_only"):
+        from transformers import AutoConfig
+
+        full = AutoConfig.from_pretrained(
+            model_cfg["name_or_path"], revision=model_cfg["revision"], trust_remote_code=model_cfg["trust_remote_code"]
+        )
+        kwargs["config"] = getattr(full, "text_config", full)
+        model, info = AutoModelForCausalLM.from_pretrained(model_cfg["name_or_path"], output_loading_info=True, **kwargs)
+        if info["missing_keys"]:  # a name mismatch would leave random weights and silently ruin the score
+            raise RuntimeError(f"text_only load: {len(info['missing_keys'])} weights missing, e.g. {info['missing_keys'][:5]}")
+        print(f"[model] text_only: {type(model).__name__}, ignored {len(info['unexpected_keys'])} non-text tensors")
+    else:
+        model = AutoModelForCausalLM.from_pretrained(model_cfg["name_or_path"], **kwargs)
 
     if model_cfg.get("adapter_path") and not for_training:
         from peft import PeftModel
