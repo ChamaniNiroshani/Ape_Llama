@@ -29,7 +29,7 @@ import torch
 from sinmmlu.config import load_config
 from sinmmlu.data import has_gold, load_questions
 from sinmmlu.metrics import accuracy_by_level, format_report
-from sinmmlu.modeling import describe_budget, load_model, load_tokenizer, pick_dtype, set_determinism
+from sinmmlu.modeling import describe_budget, load_model, load_tokenizer, pick_dtype, prepare_for_kbit_training, set_determinism
 from sinmmlu.prompts import build_messages, render_prompt
 from sinmmlu.runinfo import append_result, write_run_info
 from sinmmlu.scoring import Scorer, label_token_id
@@ -106,7 +106,10 @@ def main(argv=None) -> int:
 
     tok = load_tokenizer(cfg["model"])
     model = load_model(cfg["model"], for_training=True)
-    if cfg["model"]["load_in_4bit"]:
+    if cfg["model"]["load_in_4bit"] and cfg["model"].get("text_only"):
+        # peft's version would cast Gemma 4's 2.8 B-parameter embedding table to float32 (10.5 GiB -> OOM on a T4)
+        model = prepare_for_kbit_training(model, use_gradient_checkpointing=tc["gradient_checkpointing"])
+    elif cfg["model"]["load_in_4bit"]:
         model = prepare_model_for_kbit_training(model, use_gradient_checkpointing=tc["gradient_checkpointing"])
     elif tc["gradient_checkpointing"]:
         model.gradient_checkpointing_enable()

@@ -95,6 +95,22 @@ def load_model(model_cfg: dict, for_training: bool = False):
     return model
 
 
+def prepare_for_kbit_training(model, use_gradient_checkpointing: bool, fp32_below: int = 100_000_000):
+    """peft.prepare_model_for_kbit_training, except that only SMALL fp16/bf16 parameters (norms) become float32.
+
+    peft casts every non-quantised parameter. Gemma 4 E4B has a 2.8 B-parameter per-layer embedding table
+    (10.5 GiB in float32), which does not fit on a 15 GB T4 (OOM on Oct 17). Big tables stay in half precision.
+    """
+    for p in model.parameters():
+        p.requires_grad = False
+        if p.dtype in (torch.float16, torch.bfloat16) and p.numel() < fp32_below:
+            p.data = p.data.to(torch.float32)
+    if use_gradient_checkpointing:
+        model.enable_input_require_grads()
+        model.gradient_checkpointing_enable(gradient_checkpointing_kwargs={"use_reentrant": True})
+    return model
+
+
 def count_parameters(model) -> int:
     """Parameters of the loaded model (base + any adapter).
 

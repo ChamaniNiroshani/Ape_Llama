@@ -13,8 +13,8 @@ train:
   output_dir: outputs/ft_gemma4_e4b_v3_seed7
   epochs: 1
   learning_rate: 1.0e-4
-  batch_size: 2
-  grad_accum: 8
+  batch_size: 1             # 262k-token vocabulary: the loss logits are big, batch 1 + accum 16 = same effective batch 16 as 2 x 8
+  grad_accum: 16
   lora_r: 16
   lora_alpha: 32
 inference:
