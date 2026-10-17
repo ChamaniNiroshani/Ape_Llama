@@ -1,0 +1,22 @@
+# Gemma 4 E4B-it QLoRA (Oct 17): text-only load, real-exam-heavy subset (tools/build_g4_subset.py), conservative recipe.
+# Zero-shot baseline to beat on eval_v2: Easy 52.07 / Medium 45.33 (Hard is not reliable). Submit only if +2 or more.
+# Smoke test first: python train.py --config configs/ft_gemma4_e4b_v3.yaml --max-steps 20
+model:
+  name_or_path: google/gemma-4-e4b-it
+  load_in_4bit: true
+  text_only: true
+prompt:
+  template: si_basic        # must match the predict config
+train:
+  train_file: data/train_g4_v3.jsonl
+  eval_file: data/eval_v2.jsonl
+  output_dir: outputs/ft_gemma4_e4b_v3
+  epochs: 1
+  learning_rate: 1.0e-4     # lower than the Gemma-3 runs (2e-4): the zero-shot model is already strong
+  batch_size: 2
+  grad_accum: 8
+  lora_r: 16
+  lora_alpha: 32
+inference:
+  batch_size: 4
+  max_length: 1024

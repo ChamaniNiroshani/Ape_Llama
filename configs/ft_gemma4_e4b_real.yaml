@@ -1,0 +1,21 @@
+# Run B (Oct 17, control): Gemma 4 E4B-it QLoRA on REAL exam questions only (olal past papers + dev_train, ~4.7k rows).
+# Same recipe as ft_gemma4_e4b_v3. Question: do the textbook / AI-generated rows in train_g4_v3 add anything?
+model:
+  name_or_path: google/gemma-4-e4b-it
+  load_in_4bit: true
+  text_only: true
+prompt:
+  template: si_basic        # must match the predict config
+train:
+  train_file: data/train_g4_real.jsonl
+  eval_file: data/eval_v2.jsonl
+  output_dir: outputs/ft_gemma4_e4b_real
+  epochs: 1
+  learning_rate: 1.0e-4
+  batch_size: 2
+  grad_accum: 8
+  lora_r: 16
+  lora_alpha: 32
+inference:
+  batch_size: 4
+  max_length: 1024
