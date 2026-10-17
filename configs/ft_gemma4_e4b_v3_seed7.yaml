@@ -1,0 +1,22 @@
+# Run D (Oct 17, noise check + possible ensemble member): identical to ft_gemma4_e4b_v3 (Run A) but seed 7.
+# The same setup can move eval_v2 by ~1.5 points between seeds, so this tells us how much of a "+2" is real.
+seed: 7
+model:
+  name_or_path: google/gemma-4-e4b-it
+  load_in_4bit: true
+  text_only: true
+prompt:
+  template: si_basic        # must match the predict config
+train:
+  train_file: data/train_g4_v3.jsonl
+  eval_file: data/eval_v2.jsonl
+  output_dir: outputs/ft_gemma4_e4b_v3_seed7
+  epochs: 1
+  learning_rate: 1.0e-4
+  batch_size: 2
+  grad_accum: 8
+  lora_r: 16
+  lora_alpha: 32
+inference:
+  batch_size: 4
+  max_length: 1024
