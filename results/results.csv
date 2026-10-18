@@ -22,3 +22,4 @@ time,who,config,model,adapter,template,fewshot_k,permutations,data_file,n,easy,m
 2026-10-17T11:30,hashini,ft_gemma4_e4b_v3,google/gemma-4-e4b-it,outputs/ft_gemma4_e4b_v3/adapter,si_basic,0,1,data/eval_v2.jsonl,855,52.79,45.33,88.67,62.26,38aba5e,after training
 2026-10-17T13:49,tharushi,ft_gemma4_e4b_v3_seed7,google/gemma-4-e4b-it,outputs/ft_gemma4_e4b_v3_seed7/adapter,si_basic,0,1,data/eval_v2.jsonl,855,52.07,43.33,86.67,60.69,38aba5e,after training
 2026-10-18T08:03,hashini,ft_gemma4_e4b_v3_mlp,google/gemma-4-e4b-it,outputs/ft_gemma4_e4b_v3_mlp/adapter,si_basic,0,1,data/eval_v2.jsonl,855,46.67,40.67,88.00,58.44,1c498fc,after training
+2026-10-18T10:08,hashini,ft_gemma4_e4b_v3_mlp_gentle,google/gemma-4-e4b-it,outputs/ft_gemma4_e4b_v3_mlp_gentle/adapter,si_basic,0,1,data/eval_v2.jsonl,855,51.35,46.67,86.67,61.56,84779bc,after training
