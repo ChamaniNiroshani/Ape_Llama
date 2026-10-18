@@ -1,0 +1,31 @@
+# Gentle MLP QLoRA (Isolated Branch exp/hashini-gemma4-mlp):
+# Preserves Google's pretrained MLP knowledge while learning from MCQs via low LR (5e-5), alpha/r = 1.0 (r=8, alpha=8), dropout=0.10, and digit-only loss.
+model:
+  name_or_path: google/gemma-4-e4b-it
+  load_in_4bit: true
+  text_only: true
+prompt:
+  template: si_basic
+train:
+  train_file: data/train_g4_v3.jsonl
+  eval_file: data/eval_v2.jsonl
+  output_dir: outputs/ft_gemma4_e4b_v3_mlp_gentle
+  epochs: 1
+  learning_rate: 5.0e-5     # 4x gentler than 2e-4 to prevent catastrophic forgetting in MLP layers
+  batch_size: 2
+  grad_accum: 8             # Effective batch = 16 on 1 Colab GPU (669 steps/epoch)
+  lora_r: 8
+  lora_alpha: 8             # alpha/r = 1.0 (gentle scaling)
+  lora_dropout: 0.10        # Higher dropout against overfitting
+  target_modules:
+    - q_proj
+    - k_proj
+    - v_proj
+    - o_proj
+    - gate_proj
+    - up_proj
+    - down_proj
+  full_answer_loss: false   # Supervise only the answer choice digit (1..4)
+inference:
+  batch_size: 4
+  max_length: 1024
