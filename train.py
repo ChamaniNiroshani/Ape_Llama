@@ -54,11 +54,16 @@ def build_examples(records: list[dict], tok, cfg: dict) -> list[dict]:
         msgs = build_messages(r, p["template"], None, options)
         text, prefix = render_prompt(tok, msgs, p["use_chat_template"], p["chat_template_kwargs"])
         ids = tok(text, add_special_tokens=False)["input_ids"]
-        if len(ids) + 1 > max_len:
+        target = label_token_id(tok, text, prefix + str(gold_pos + 1))
+        if cfg["train"].get("full_answer_loss", False):
+            opt_ids = tok(f". {options[gold_pos]}", add_special_tokens=False)["input_ids"]
+            ans_ids = [target] + opt_ids
+        else:
+            ans_ids = [target]
+        if len(ids) + len(ans_ids) > max_len:
             skipped += 1
             continue
-        target = label_token_id(tok, text, prefix + str(gold_pos + 1))
-        examples.append({"input_ids": ids + [target], "labels": [-100] * len(ids) + [target]})
+        examples.append({"input_ids": ids + ans_ids, "labels": [-100] * len(ids) + ans_ids})
     if skipped:
         print(f"[train] skipped {skipped} examples longer than {max_len} tokens")
     return examples

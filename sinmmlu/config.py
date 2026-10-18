@@ -59,6 +59,7 @@ DEFAULTS: dict[str, Any] = {
         "target_modules": ["q_proj", "k_proj", "v_proj", "o_proj"],
         "gradient_checkpointing": True,
         "rotate_options": True,  # move the right answer to every position equally
+        "full_answer_loss": False,  # if True, supervise on "<digit>. <option_text>" instead of digit only
         "logging_steps": 10,
     },
 }

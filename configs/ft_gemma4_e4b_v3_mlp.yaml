@@ -1,0 +1,29 @@
+# Option 1 Experiment (Isolated Branch): Gemma 4 E4B-it QLoRA with Attention + MLP LoRA modules and full answer supervision.
+model:
+  name_or_path: google/gemma-4-e4b-it
+  load_in_4bit: true
+  text_only: true
+prompt:
+  template: si_basic
+train:
+  train_file: data/train_g4_v3.jsonl
+  eval_file: data/eval_v2.jsonl
+  output_dir: outputs/ft_gemma4_e4b_v3_mlp
+  epochs: 1
+  learning_rate: 2.0e-4
+  batch_size: 2
+  grad_accum: 8             # On 1 Colab GPU (A100/L4): effective batch = 2 x 8 = 16 (669 steps/epoch)
+  lora_r: 32
+  lora_alpha: 64
+  target_modules:
+    - q_proj
+    - k_proj
+    - v_proj
+    - o_proj
+    - gate_proj
+    - up_proj
+    - down_proj
+  full_answer_loss: true
+inference:
+  batch_size: 4
+  max_length: 1024
