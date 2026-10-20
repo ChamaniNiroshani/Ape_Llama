@@ -129,4 +129,7 @@ class Scorer:
     def predict(self, records: list[dict], progress: bool = True) -> list[int]:
         """0-based predicted option index for every record."""
         scores = self.score(records, progress)
+        bias = self.cfg["inference"].get("option_bias")
+        if bias:
+            scores = [[v + bias[j] for j, v in enumerate(s)] for s in scores]
         return [max(range(len(s)), key=lambda j: s[j]) for s in scores]

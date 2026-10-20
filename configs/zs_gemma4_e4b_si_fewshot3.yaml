@@ -1,0 +1,16 @@
+# Few-shot test (Oct 20): Gemma-4-E4B-it, text-only, si_basic, 3 solved examples (same level first, from our real training pool).
+# Compare with zs_gemma4_e4b_si_text (fewshot_k 0) on data/eval_v2.jsonl: Easy 52.07 / Medium 45.33 / Hard 82.00 / Macro 59.80.
+# Few-shot examples come ONLY from the training pool, never from eval or test questions.
+# Run: python predict.py --config configs/zs_gemma4_e4b_si_fewshot3.yaml --input data/eval_v2.jsonl --evaluate --who <name> --note "fewshot3"
+model:
+  name_or_path: google/gemma-4-e4b-it
+  load_in_4bit: true
+  text_only: true
+prompt:
+  template: si_basic
+  fewshot_k: 3
+  fewshot_file: data/train_g4_real.jsonl
+inference:
+  batch_size: 2          # prompts are ~4x longer than zero-shot: lower the batch to avoid OOM on T4
+  max_length: 2048       # must not truncate (left-truncation would cut the examples)
+  permutations: 1

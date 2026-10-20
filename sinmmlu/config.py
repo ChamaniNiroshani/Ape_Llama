@@ -38,6 +38,7 @@ DEFAULTS: dict[str, Any] = {
         "batch_size": 4,
         "max_length": 2048,  # prompts longer than this are left-truncated
         "permutations": 1,  # >1 = average over cyclic option orders (debias)
+        "option_bias": None,  # optional [b1..b4] added to the option log-probs (position-bias correction, tools/calibrate.py)
     },
     "data": {
         "answer_base": "auto",  # gold labels: auto | 0 | 1
