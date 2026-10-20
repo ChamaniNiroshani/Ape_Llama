@@ -7,13 +7,35 @@ Status: **Gate 2 (Oct 11)** – filled for the frozen system. Items marked TODO 
 | Field | Value |
 |---|---|
 | Team | Ape_Llama |
-| Selected Codabench submission | TODO (test phase Oct 12–27) |
+| Selected Codabench submission | #993605 (Gemma 4 zero-shot, 50.0017), the current best; TODO: confirm at the end of the test phase (Oct 12–27) |
 | Git commit / tag | tag `gate2` (TODO: update if the final submission changes) |
 | Command | `bash run.sh configs/final.yaml <test questions file>` |
 | Hardware used | Kaggle 2× NVIDIA T4 (16 GB), notebook `notebooks/kaggle_submit_run.ipynb` |
 | Runtime | ~8–9 min for 555 questions (incl. model download) |
 
-## Models loaded at inference (8B limit)
+## Current best system (Oct 16): Gemma 4 E4B-it, zero-shot
+
+| Field | Value |
+|---|---|
+| Config | `configs/final_gemma4_zs.yaml` (commit `a4d70ec` for the run) |
+| Command | `bash run.sh configs/final_gemma4_zs.yaml <test folder>` |
+| Codabench | #993605, test set 2,238 questions: Easy 50.6231 / Medium 46.8047 / Hard 52.5773 / **Macro 50.0017** |
+| Hardware / runtime | Kaggle 2× NVIDIA T4, notebook `notebooks/kaggle_submit_run.ipynb`; ~38 min for 2,238 questions (incl. model download) |
+
+| Component | Source (HF id + revision) | Release date | Parameters |
+|---|---|---|---|
+| Base model | `google/gemma-4-e4b-it` @ TODO pin the commit hash (`model.revision`; the hash is printed in cell 3 of the submit notebook) | April 2, 2026 (before 2026-10-01 ✅; the organisers count the announcement date of the specific checkpoint we load, see clarifications below; TODO confirm the first commit date of `google/gemma-4-e4b-it` on the Hugging Face page and use a `model.revision` from before 2026-10-01) | **7,463,013,376 loaded** (text decoder only, incl. per-layer embeddings ~2.9 B) |
+| Adapter | none | | 0 |
+| **Total** | | | **≈ 7.46 B ≤ 8,000,000,000 ✅** |
+
+- **Text-only load.** `model.text_only: true` builds `Gemma4ForCausalLM` from the text config only. The vision (0.169 B) and audio (0.309 B) encoders are never instantiated; 1,411 non-text tensors in the checkpoint are ignored. Full checkpoint = 7.996 B (`tools/count_params.py --breakdown`); text-only from the checkpoint = 7.518 B; the loaded model = 7.463 B (tied lm_head, 54 unused KV-shared weights not instantiated). Counted on a Kaggle T4 (smoke test, Oct 16).
+- Per-layer embeddings are counted (conservative reading of the organisers' rule: "all neural components loaded and used during inference count; unused vision/audio encoders do not").
+- Base loaded in 4-bit (NF4); the count above is the unquantised one, as the rules require.
+- No fine-tuning, no adapter, no training data, no closed API. Prompt `si_basic`, 0-shot, logit scoring over "1"–"4", permutations 1, deterministic. No ensemble, no retrieval, no internet.
+- Local check (eval_v2): Easy 52.07 / Medium 45.33 (Hard 82.00 is not reliable). The text-only load gave exactly the same scores as the full-model load (Hashini, Kaggle).
+- Instruction-tuned ("-it") checkpoint: **confirmed allowed by the organisers** (Oct 17, 2026, see clarifications below; the organisers' workshop baseline also used this checkpoint, Dev 54.24).
+
+## Models loaded at inference (8B limit): earlier frozen system (Gemma-3 + adapter)
 
 | Component | Source (HF id + revision) | Release date | Parameters |
 |---|---|---|---|
@@ -63,6 +85,10 @@ Nothing in the test set was edited; no test question was read for system design.
 |---|---|---|
 | Oct 2026 | Do unused vision/audio encoders of a multimodal base count towards 8B? | No – only the parts used at inference count. Gemma-3-4B is used text-only (~3.9 B). |
 | Oct 11, 2026 (WhatsApp, Nirasha) | One base (Gemma-3-4B) + several LoRA adapters: is the base counted once or once per adapter? | "The base model is counted only once. Only needs having a base model less than 8B." |
+| Oct 17, 2026 (WhatsApp, Nirasha) | Is an official instruction-tuned ("-it") open-weight checkpoint (under 8B) allowed, or only base models? | "Yes it's allowed to use an instruction fine tuned model" |
+| Oct 17, 2026 (WhatsApp, Nirasha) | Release date rule (before 1 Oct 2026): the family's announcement date or the upload date of the specific checkpoint? | "The release date means the date of the model released.. not the base model or family announcement date.. just the date that the model that you are going to use was announced" |
+
+Rule text on the shared-task page (checked Oct 16): "The 8B limit applies to all neural components loaded and used during inference. If a multimodal checkpoint includes vision or audio encoders but your system uses only the text component, the unused encoders do not count. Any adapters or additional neural components used during inference must be included in the total." And for adapters: the base counts once if loaded once; every loaded adapter counts, even if not used on every question. Option shuffling is for development experiments; at test time the system must give one final prediction per question, with no selection among repeated runs (our final system uses permutations 1).
 
 Screenshots of these answers are kept by the team lead (Chamani). If a multi-adapter ensemble is used in the final system, the table "Models loaded at inference" will list every adapter.
 

@@ -3,13 +3,14 @@
 One row per submission (max 3 per day, Oct 12–27). Scores are from Codabench (Logs -> Scoring output).
 The leaderboard ranks by macro = (E + M + H) / 3. The last submission on Oct 27 must be our best system.
 
-Test set: 2,146 questions (easy 578 / medium 1,105 / hard 463).
+Test set: 2,146 questions (easy 578 / medium 1,105 / hard 463) until Oct 15. **The organisers released an updated test set on Oct 16: 2,238 questions (easy 642 / medium 1,111 / hard 485)**; submission 4 was scored on it. Whether Codabench re-scored submissions 1-2 on the new set is not known, so compare the old and new rows with care.
 
 | Date | # | Config | Adapter (HF) | Kaggle version | Commit | Easy | Medium | Hard | **Macro** | On leaderboard | Note |
 |---|---|---|---|---|---|---|---|---|---|---|---|
 | 2026-10-12 | 1 | `final` | `ft_gemma3_4b_mix_all` | test #1 final | f64a4b2 | 39.62 (229/578) | 34.66 (383/1105) | 37.15 (172/463) | **37.14** | yes | Gate 2 system. Codabench id 979689 |
-| 2026-10-12 | 2 | `final_v2` | `ft_gemma3_4b_mix_all_v2` |  |  |  |  |  |  |  | + O/L–A/L past papers |
-| 2026-10-12 | 3 | `final_perm4` | `ft_gemma3_4b_mix_all` |  |  |  |  |  |  |  | 4 option orders averaged |
+| 2026-10-12 | 2 | `final_v2` | `ft_gemma3_4b_mix_all_v2` |  | f64a4b2 |  |  |  | **37.1459** | check | + O/L–A/L past papers. Codabench id 979985. Same as `final` (+0.003): the past-paper data did not help on test |
+| 2026-10-12 | 3 | `final_perm4` | `ft_gemma3_4b_mix_all` |  |  |  |  |  |  |  | Not submitted: runtime x4 for +1.26 on dev, and the rule on option shuffling at test time is unclear |
+| 2026-10-16 | 4 | `final_gemma4_zs` | none (zero-shot) | see Kaggle log | a4d70ec | 50.62 | 46.80 | 52.58 | **50.0017** | **best so far** (select it on Codabench) | Gemma 4 E4B-it zero-shot, text-only, si_basic, perms 1. Test set 2,238 (updated release). Codabench id 993605. +12.9 over `final` |
 
 ## Local eval (eval_v2, predict.py) vs test
 
@@ -20,6 +21,16 @@ How well our local eval predicts the test score (same system = `final`):
 | Easy | 40.18 (dev_heldout 555) | 39.62 | good |
 | Medium | 35.33 (olal_heldout 150) | 34.66 | good (small set: 1 question = 0.67) |
 | Hard | 66.00 (olal_heldout 150) | 37.15 | **not reliable** (local hard is much easier than test hard) |
+
+Gemma 4 zero-shot (`final_gemma4_zs`), local eval_v2 vs test (Oct 16):
+
+| Level | Local (eval_v2) | Test | Trust |
+|---|---|---|---|
+| Easy | 52.07 (dev_heldout 555) | 50.62 | good |
+| Medium | 45.33 (olal_heldout 150) | 46.80 | good (small set) |
+| Hard | 82.00 (olal_heldout 150) | 52.58 | **not reliable** (as before) |
+
+Test gain over `final` (submission 1): Easy +11.0, Medium +12.1, Hard +15.4. Test Hard is well below the local Hard, so the local Hard column stays out of decisions. The predictions were skewed: answer 1: 436, 2: 705, 3: 680, 4: 417 (of 2,238), i.e. position bias towards 2 and 3.
 
 Local eval_v2 (predict.py), Oct 12:
 
