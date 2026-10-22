@@ -126,3 +126,33 @@ def test_prediction_line_matches_official_format(tmp_path):
     # same q_no in a different subject is a different question, not a duplicate
     other = dict(line, subject="Music")
     assert validate([line, other]) == []
+
+
+def test_strict_overlap_audit(tmp_path):
+    from tools.test_overlap_strict import check_overlap
+    ref = tmp_path / "ref.jsonl"
+    ref_rows = [
+        {"id": "1", "question": "ශ්‍රී ලංකාවේ අගනුවර කුමක්ද?", "choices": ["කොළඹ", "නුවර", "ගාල්ල", "යාපනය"], "answer": 1},
+        {"id": "2", "question": "පහත ප්‍රකාශය සත්‍යද?", "choices": ["ඔව්", "නැහැ", "දන්නේ නෑ", "කිසිවක් නොවේ"], "answer": 1},
+    ]
+    ref.write_text("\n".join(json.dumps(r, ensure_ascii=False) for r in ref_rows), encoding="utf-8")
+
+    # 1. Candidate with strict duplicate (same question and choices)
+    cand_dup = tmp_path / "cand_dup.jsonl"
+    cand_rows_dup = [
+        {"id": "c1", "question": " ශ්‍රී ලංකාවේ අගනුවර කුමක්ද? ", "choices": ["කොළඹ", "නුවර", "ගාල්ල", "යාපනය"], "answer": 1,
+         "explanation": "exp", "subject": "Civics", "level": "easy", "source": "test"},
+    ]
+    cand_dup.write_text("\n".join(json.dumps(r, ensure_ascii=False) for r in cand_rows_dup), encoding="utf-8")
+    assert check_overlap(cand_dup, ref) == 1  # strict duplicate caught!
+
+    # 2. Candidate with same question but totally different choices (stem match, not strict duplicate)
+    cand_stem = tmp_path / "cand_stem.jsonl"
+    cand_rows_stem = [
+        {"id": "c2", "question": "පහත ප්‍රකාශය සත්‍යද?", "choices": ["සත්‍ය වේ", "අසත්‍ය වේ", "පැහැදිලි නැත", "අදාළ නැත"], "answer": 1,
+         "explanation": "exp", "subject": "Logic", "level": "easy", "source": "test"},
+    ]
+    cand_stem.write_text("\n".join(json.dumps(r, ensure_ascii=False) for r in cand_rows_stem), encoding="utf-8")
+    clean_out = tmp_path / "clean.jsonl"
+    assert check_overlap(cand_stem, ref, write_clean=clean_out) == 0  # passes!
+    assert clean_out.exists()
