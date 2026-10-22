@@ -1,0 +1,15 @@
+# Probe #3: Gemma-4-E4B-it + Run A QLoRA adapter (ft_gemma4_e4b_v3), text-only, si_basic, permutations 4.
+# Test run: bash run.sh configs/final_gemma4_runA_perm4.yaml data/test_new
+model:
+  name_or_path: google/gemma-4-e4b-it
+  load_in_4bit: true
+  text_only: true
+  adapter_path: adapters/ft_gemma4_e4b_v3/adapter
+prompt:
+  template: si_basic
+  fewshot_k: 0
+  fewshot_file: null
+inference:
+  batch_size: 4
+  max_length: 1024
+  permutations: 4

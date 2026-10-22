@@ -1,0 +1,14 @@
+# Probe #5: Gemma-4-E4B-it zero-shot, text-only, si_basic, permutations 4 (cyclic option debiasing). No adapter.
+# Test run: bash run.sh configs/final_gemma4_zs_perm4.yaml data/test_new
+model:
+  name_or_path: google/gemma-4-e4b-it
+  load_in_4bit: true
+  text_only: true
+prompt:
+  template: si_basic
+  fewshot_k: 0
+  fewshot_file: null
+inference:
+  batch_size: 4
+  max_length: 1024
+  permutations: 4
