@@ -252,3 +252,19 @@ The Gemma 3-4B LoRA rank-32 experiment completed successfully. The adapter was u
 The work progressed from initial QLoRA feasibility checks to completed Qwen2.5-7B fine-tuning and a Gemma 3-4B rank-32 experiment. Both Qwen learning-rate configurations completed training and held-out evaluation. The Gemma adapter was successfully uploaded, and its evaluation results were pushed to the shared repository.
 
 The experiments show that training can be completed with the tested configurations, but the best final model cannot be selected from training loss alone. Final selection requires consistent evaluation, verification of outstanding experiment artifacts, and application of the team's agreed selection criteria.
+
+---
+
+## Section 10: Additional LR `2e-4` Run — 100-Step Resource-Limited Run
+
+**Contributor:** Kumodhi
+
+### Run Note
+
+A separate run using learning rate `2e-4` was intentionally configured with `max_steps=100` because the available GPU resources and compute budget were limited. The run was capped at 100 steps to keep the experiment manageable. This was a deliberate configuration choice; it should not be described as an out-of-memory error or an unexpected runtime failure unless the logs provide evidence for that.
+
+### Comparability
+
+This 100-step run is **not directly comparable** to the 292-step run because the runs used different numbers of training steps. Any comparison of training loss or model quality should account for the difference in training duration and should use the same evaluation dataset, evaluation procedure, and metrics.
+
+**Evidence note:** This explanation is based on the contributor's report about why `max_steps=100` was selected. Keep the run configuration or notebook output showing `max_steps=100` with the experiment logs when available.
