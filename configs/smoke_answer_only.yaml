@@ -1,0 +1,26 @@
+# Pipeline smoke test on the ~70 hand-checked team items (data/smoke_all.jsonl). NOT a score experiment.
+# stage1_epochs 0: answer-only baseline (same as train.py)
+# Run: python train_two_stage.py --config configs/smoke_answer_only.yaml --max-steps 5   (then without --max-steps)
+model:
+  name_or_path: google/gemma-4-e4b-it
+  load_in_4bit: true
+  text_only: true
+prompt:
+  template: si_basic        # must match the predict config
+train:
+  train_file: data/smoke_all.jsonl
+  stage1_file: data/smoke_all.jsonl
+  stage1_epochs: 0
+  eval_file: data/smoke_all.jsonl   # trained-on questions: proves the pipeline only. Use data/eval_v2.jsonl for a real check
+  output_dir: outputs/smoke_answer_only
+  epochs: 2
+  learning_rate: 1.0e-4
+  batch_size: 1
+  grad_accum: 4
+  lora_r: 32
+  lora_alpha: 64
+  target_modules: [q_proj, k_proj, v_proj, o_proj, gate_proj, up_proj, down_proj]
+  logging_steps: 2
+inference:
+  batch_size: 4
+  max_length: 1024
