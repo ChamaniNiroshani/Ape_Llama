@@ -9,7 +9,7 @@ Loads Gemma 4 E4B-it (text_only, 4-bit) ONCE and evaluates:
   6. Position-bias Calibration (unsupervised prior & 5-fold CV fitted bias) on all of the above.
 
 Usage:
-    python tools/eval_boost.py --input data/eval_v2.jsonl --fewshot-pool data/train_g4_real_clean.jsonl
+    python tools/eval_boost.py --adapter outputs/ft_gemma4_e4b_real_mlp_gentle/adapter --input data/eval_v2.jsonl
 """
 
 from __future__ import annotations
@@ -143,72 +143,72 @@ def main(argv=None) -> int:
                 scoring_mod.select_fewshot = orig_select
 
         data = {
-            \"input\": args.input,
-            \"levels\": [r[\"level\"] for r in records],
-            \"gold\": [int(r[\"gold\"]) for r in records],
-            \"runs\": runs,
+            "input": args.input,
+            "levels": [r["level"] for r in records],
+            "gold": [int(r["gold"]) for r in records],
+            "runs": runs,
         }
         out_path = Path(args.out)
         out_path.parent.mkdir(parents=True, exist_ok=True)
-        out_path.write_text(json.dumps(data), encoding=\"utf-8\")
-        print(f\"\n[saved] all raw log-probs -> {out_path}\")
+        out_path.write_text(json.dumps(data), encoding="utf-8")
+        print(f"\n[saved] all raw log-probs -> {out_path}")
 
-    y = np.array(data[\"gold\"])
-    lv = np.array(data[\"levels\"])
-    mats = {k: _matrix(v) for k, v in data[\"runs\"].items()}
+    y = np.array(data["gold"])
+    lv = np.array(data["levels"])
+    mats = {k: _matrix(v) for k, v in data["runs"].items()}
 
     # Build combined score matrices
-    s_si = mats[\"si_basic\"]
-    s_en = mats[\"en_basic\"]
-    s_tr = mats[\"si_teacher\"]
+    s_si = mats["si_basic"]
+    s_en = mats["en_basic"]
+    s_tr = mats["si_teacher"]
 
     # Level-routed matrix: Easy -> en_basic, Medium -> si_teacher, Hard -> si_basic
     s_routed = s_si.copy()
-    s_routed[lv == \"easy\"] = s_en[lv == \"easy\"]
-    s_routed[lv == \"medium\"] = s_tr[lv == \"medium\"]
-    mats[\"level_routed (en/teacher/si)\"] = s_routed
+    s_routed[lv == "easy"] = s_en[lv == "easy"]
+    s_routed[lv == "medium"] = s_tr[lv == "medium"]
+    mats["level_routed (en/teacher/si)"] = s_routed
 
     # Prompt Ensembles (log-prob averaging)
-    mats[\"ensemble_3 (si+en+teacher)\"] = (s_si + s_en + s_tr) / 3.0
-    mats[\"ensemble_2 (en+teacher)\"] = (s_en + s_tr) / 2.0
+    mats["ensemble_3 (si+en+teacher)"] = (s_si + s_en + s_tr) / 3.0
+    mats["ensemble_2 (en+teacher)"] = (s_en + s_tr) / 2.0
 
-    if \"si_perm4\" in mats:
-        s_p4 = mats[\"si_perm4\"]
-        mats[\"perm4 + ensemble_3\"] = 0.5 * s_p4 + 0.5 * mats[\"ensemble_3 (si+en+teacher)\"]
+    if "si_perm4" in mats:
+        s_p4 = mats["si_perm4"]
+        mats["perm4 + ensemble_3"] = 0.5 * s_p4 + 0.5 * mats["ensemble_3 (si+en+teacher)"]
         s_routed_p4 = s_p4.copy()
-        s_routed_p4[lv == \"easy\"] = 0.5 * s_p4[lv == \"easy\"] + 0.5 * s_en[lv == \"easy\"]
-        s_routed_p4[lv == \"medium\"] = 0.5 * s_p4[lv == \"medium\"] + 0.5 * s_tr[lv == \"medium\"]
-        mats[\"perm4 + level_routed\"] = s_routed_p4
+        s_routed_p4[lv == "easy"] = 0.5 * s_p4[lv == "easy"] + 0.5 * s_en[lv == "easy"]
+        s_routed_p4[lv == "medium"] = 0.5 * s_p4[lv == "medium"] + 0.5 * s_tr[lv == "medium"]
+        mats["perm4 + level_routed"] = s_routed_p4
 
     base_r = eval_scores(s_si, y, lv)
-    base_em = base_r[\"em_avg\"] * 100
+    base_em = base_r["em_avg"] * 100
 
-    print(\"\n\" + \"=\" * 100)
-    print(f\"{'Method (Raw & Calibrated)':<36} | {'Easy':>7} | {'Medium':>7} | {'Hard':>7} | {'(E+M)/2 (vs ZS)':>15} | {'Macro':>7} | {'Overall':>7}\")
-    print(\"-\" * 100)
+    print("\n" + "=" * 100)
+    print(f"{'Method (Raw & Calibrated)':<36} | {'Easy':>7} | {'Medium':>7} | {'Hard':>7} | {'(E+M)/2 (vs ZS)':>15} | {'Macro':>7} | {'Overall':>7}")
+    print("-" * 100)
 
-    best_name, best_em, best_mat, best_mode = \"si_basic\", base_em, s_si, \"raw\"
+    best_name, best_em, best_mat, best_mode = "si_basic", base_em, s_si, "raw"
 
     for name, mat in mats.items():
         r_raw = eval_scores(mat, y, lv)
-        print_row(f\"{name} [raw]\", r_raw, base_em)
-        if r_raw[\"em_avg\"] * 100 > best_em:
-            best_name, best_em, best_mat, best_mode = name, r_raw[\"em_avg\"] * 100, mat, \"raw\"
+        print_row(f"{name} [raw]", r_raw, base_em)
+        if r_raw["em_avg"] * 100 > best_em:
+            best_name, best_em, best_mat, best_mode = name, r_raw["em_avg"] * 100, mat, "raw"
 
-        for mode in (\"prior\", \"fitted\"):
+        for mode in ("prior", "fitted"):
             r_cal = eval_cv(mat, y, lv, mode)
-            print_row(f\"  + calib ({mode})\", r_cal, base_em)
-            if r_cal[\"em_avg\"] * 100 > best_em:
-                best_name, best_em, best_mat, best_mode = name, r_cal[\"em_avg\"] * 100, mat, mode
-        print(\"-\" * 100)
+            print_row(f"  + calib ({mode})", r_cal, base_em)
+            if r_cal["em_avg"] * 100 > best_em:
+                best_name, best_em, best_mat, best_mode = name, r_cal["em_avg"] * 100, mat, mode
+        print("-" * 100)
 
-    print(f\"\n🏆 BEST ON (Easy + Medium)/2: {best_name} [{best_mode}] -> {best_em:.2f}% ({best_em - base_em:+.2f} pts over si_basic)\")
+    print(f"\n🏆 BEST ON (Easy + Medium)/2: {best_name} [{best_mode}] -> {best_em:.2f}% ({best_em - base_em:+.2f} pts over si_basic)")
     b_prior = np.round(fit_prior(best_mat), 4).tolist()
     b_fit = np.round(fit_ce(best_mat, y), 4).tolist()
-    print(f\"   option_bias (prior, unsupervised): {b_prior}\")
-    print(f\"   option_bias (fitted on eval_v2)  : {b_fit}\")
+    print(f"   option_bias (prior, unsupervised): {b_prior}")
+    print(f"   option_bias (fitted on eval_v2)  : {b_fit}")
     return 0
 
 
-if __name__ == \"__main__\":
+if __name__ == "__main__":
     raise SystemExit(main())
