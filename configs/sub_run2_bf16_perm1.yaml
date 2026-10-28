@@ -1,0 +1,16 @@
+# Oct 28 submission probe: Gemma-4-E4B-it + Run 2 adapter (ape-llama-sinmmlu/ft_gemma4_e4b_real_plus_exp), text-only, si_basic, fewshot 0.
+# NO retrieval / router / ensemble. Single model + single adapter. Only dtype (bf16) and permutations (1) differ between probes.
+model:
+  name_or_path: google/gemma-4-e4b-it
+  load_in_4bit: false
+  dtype: bfloat16
+  text_only: true
+  adapter_path: adapters/ft_gemma4_e4b_real_plus_exp
+prompt:
+  template: si_basic
+  fewshot_k: 0
+  fewshot_file: null
+inference:
+  batch_size: 8
+  max_length: 1024
+  permutations: 1
