@@ -1,6 +1,6 @@
 # Data-mix experiment (Oct 9 night): same settings, only train_file changes.
 #   mix_all = dev_train + public (easy/medium/hard)   mix_easy = dev_train + public easy   mix_devtrain = dev_train only
-# Gemma-3-4B QLoRA. Adapter -> HF org ape-llama-sinmmlu/ft_gemma3_4b_mix_all (private).
+# Gemma-3-4B QLoRA. Adapter -> HF org <hf-org>/ft_gemma3_4b_mix_all (private).
 model:
   name_or_path: google/gemma-3-4b-it
   load_in_4bit: true

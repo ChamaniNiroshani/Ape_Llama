@@ -42,7 +42,7 @@ Ape_Llama/
 │   ├── metrics.py      #   official macro metric
 │   └── runinfo.py      #   logs every scored run to results/results.csv
 ├── tools/              # data building, overlap checks, error analysis, submission packaging
-├── notebooks/          # Kaggle / Colab notebooks for training and inference
+├── notebooks/          # reference Kaggle / Colab notebooks (see notebooks/README.md)
 ├── tests/              # unit tests (no GPU or model needed)
 ├── results/            # experiment log and submission history
 ├── reports/            # error analysis
@@ -99,6 +99,8 @@ python train.py --config configs/ft_gemma4_e4b_real.yaml
 
 Training on 4B-class models was run on Kaggle and Colab GPUs. See the notebooks in [`notebooks/`](notebooks/).
 
+The trained adapter weights are not distributed with this repository. See [`MANIFEST.md`](MANIFEST.md).
+
 ## Tools
 
 | Tool | Purpose |
@@ -122,6 +124,10 @@ Training on 4B-class models was run on Kaggle and Colab GPUs. See the notebooks 
 ## Data
 
 The shared task's dev and test data are **not included** in this repository because redistribution is prohibited. Obtain them from the organisers. Only a few sample rows are in `data/sample/`, and `data/README.md` describes the expected file format.
+
+## License
+
+MIT, see [`LICENSE`](LICENSE).
 
 ## Citation
 

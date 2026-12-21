@@ -1,5 +1,4 @@
-# Data: the test set must never be published (rule: redistribution prohibited).
-# Keep the GitHub repo PRIVATE and never commit dev/test files.
+# Shared task data must not be redistributed: never commit dev or test files.
 data/*
 !data/README.md
 !data/sample/
@@ -17,4 +16,3 @@ __pycache__/
 .env
 *.token
 
-Claude outputs/

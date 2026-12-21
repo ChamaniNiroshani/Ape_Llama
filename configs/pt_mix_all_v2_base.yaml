@@ -1,4 +1,4 @@
-# Eval-only: v2 adapter (train_all_v2 = train_all + O/L-A/L). Notebook ADAPTER = "ape-llama-sinmmlu/ft_gemma3_4b_mix_all_v2"
+# Eval-only: v2 adapter (train_all_v2 = train_all + O/L-A/L). Notebook ADAPTER = "<hf-org>/ft_gemma3_4b_mix_all_v2"
 model:
   name_or_path: google/gemma-3-4b-it
   load_in_4bit: true

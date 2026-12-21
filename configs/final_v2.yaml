@@ -1,7 +1,6 @@
 # Test-phase candidate (Oct 12, submission #3): same as final.yaml, ONLY the adapter changes -> v2
 # (train_all_v2 = train_all + O/L-A/L past papers). Submit only if M1's eval_v2 run shows v2 is better.
-# Submit notebook: CONFIG = "final_v2", ADAPTER = "ape-llama-sinmmlu/ft_gemma3_4b_mix_all_v2"
-# TODO before final freeze: record the v2 adapter commit hash here.
+# Submit notebook: CONFIG = "final_v2", ADAPTER = "<hf-org>/ft_gemma3_4b_mix_all_v2"
 model:
   name_or_path: google/gemma-3-4b-it
   revision: 093f9f388b31de276ce2de164bdc2081324b9767   # same pin as final.yaml

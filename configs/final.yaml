@@ -7,7 +7,7 @@ model:
   name_or_path: google/gemma-3-4b-it
   revision: 093f9f388b31de276ce2de164bdc2081324b9767   # pinned Oct 11 (HF main at Gate 2)
   load_in_4bit: true
-  adapter_path: adapters/ft_gemma3_4b_mix_all   # HF: ape-llama-sinmmlu/ft_gemma3_4b_mix_all (adapter/ sub-folder)
+  adapter_path: adapters/ft_gemma3_4b_mix_all   # HF: <hf-org>/ft_gemma3_4b_mix_all (adapter/ sub-folder)
 prompt:
   template: si_basic        # same prompt as training
   fewshot_k: 0

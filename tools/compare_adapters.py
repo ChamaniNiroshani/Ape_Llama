@@ -1,7 +1,7 @@
 """Compare LoRA adapters (CPU only, no GPU needed).
 
 usage: python tools/compare_adapters.py adapters/ft_gemma4_e4b_v3 adapters/ft_gemma4_e4b_real [more ...]
-Each folder must hold adapter_model.safetensors (download from HF ape-llama-sinmmlu/<config> first).
+Each folder must hold adapter_model.safetensors (download from HF <hf-org>/<config> first).
 
 Prints per adapter: number of LoRA modules, max |lora_B| (about 0 => never trained), mean ||delta W||_F.
 Prints per pair: byte-identical?, cosine similarity of the full delta W (B @ A), and ratio of their norms.

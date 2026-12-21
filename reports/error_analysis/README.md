@@ -1,9 +1,9 @@
-# Member 1 — Prompt Testing Error Analysis
+# Prompt testing: error analysis
 
 Date: 2026-10-10
 
 Model: google/gemma-3-4b-it
-Adapter: ape-llama-sinmmlu/ft_gemma3_4b_mix_all
+Adapter: <hf-org>/ft_gemma3_4b_mix_all
 Evaluation: dev_heldout.jsonl (555 Easy MCQs)
 
 ## Prompt Results

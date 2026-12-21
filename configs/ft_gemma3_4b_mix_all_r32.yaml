@@ -1,5 +1,5 @@
 # LoRA size test (Oct 10): same as ft_gemma3_4b_mix_all, only lora_r 16->32 (alpha 32->64).
-# Gemma-3-4B QLoRA. Adapter -> HF org ape-llama-sinmmlu/ft_gemma3_4b_mix_all_r32 (private).
+# Gemma-3-4B QLoRA. Adapter -> HF org <hf-org>/ft_gemma3_4b_mix_all_r32 (private).
 model:
   name_or_path: google/gemma-3-4b-it
   load_in_4bit: true

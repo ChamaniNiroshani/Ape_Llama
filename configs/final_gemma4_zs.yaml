@@ -1,6 +1,5 @@
 # Test-phase candidate (Oct 16): Gemma-4-E4B-it zero-shot, text-only, si_basic, permutations 1. No adapter.
 # Run: bash run.sh configs/final_gemma4_zs.yaml <test folder>
-# TODO before this is ever the SELECTED system: pin model.revision (HF commit) and add to MANIFEST.
 # Text-only parameters: ~7.46B (tied lm_head) / 7.52B (checkpoint count, tools/count_params.py --breakdown) -> under 8B.
 model:
   name_or_path: google/gemma-4-e4b-it

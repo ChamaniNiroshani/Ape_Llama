@@ -1,99 +1,66 @@
-# Model manifest
+# System manifest
 
-Status: **Gate 2 (Oct 11)** – filled for the frozen system. Items marked TODO are completed before the Oct 28 code submission.
+Details of the final system submitted to the SinhalaMMLU Shared Task (ICTer 2026).
 
-## Final run
-
-| Field | Value |
-|---|---|
-| Team | Ape_Llama |
-| Selected Codabench submission | #993605 (Gemma 4 zero-shot, 50.0017), the current best; TODO: confirm at the end of the test phase (Oct 12–27) |
-| Git commit / tag | tag `gate2` (TODO: update if the final submission changes) |
-| Command | `bash run.sh configs/final.yaml <test questions file>` |
-| Hardware used | Kaggle 2× NVIDIA T4 (16 GB), notebook `notebooks/kaggle_submit_run.ipynb` |
-| Runtime | ~8–9 min for 555 questions (incl. model download) |
-
-## Current best system (Oct 16): Gemma 4 E4B-it, zero-shot
+## Final system
 
 | Field | Value |
 |---|---|
-| Config | `configs/final_gemma4_zs.yaml` (commit `a4d70ec` for the run) |
-| Command | `bash run.sh configs/final_gemma4_zs.yaml <test folder>` |
-| Codabench | #993605, test set 2,238 questions: Easy 50.6231 / Medium 46.8047 / Hard 52.5773 / **Macro 50.0017** |
-| Hardware / runtime | Kaggle 2× NVIDIA T4, notebook `notebooks/kaggle_submit_run.ipynb`; ~38 min for 2,238 questions (incl. model download) |
+| Base model | `google/gemma-4-e4b-it` (instruction-tuned, released April 2, 2026), loaded text-only |
+| Adapter | one LoRA adapter (r=8, alpha=8, q/k/v/o and gate/up/down projections), about 17.4M parameters |
+| Prompt | `si_basic` (Sinhala instruction), zero-shot, chat template of the model |
+| Decoding | logit scoring over the labels `1` to `4`; deterministic |
+| Inference option | `inference.permutations: 4` (four rotated option orders, scores summed) |
+| Config | `configs/sub_run2_bf16_perm4.yaml` (`sub_run2_bf16_perm1.yaml` is the same with one order) |
+| Command | `python predict.py --config configs/sub_run2_bf16_perm4.yaml --input <test folder> --zip` |
+| Test score (2,238 questions) | Easy 52.02 / Medium 49.23 / Hard 57.73 / **Macro 53.00** |
+| Hardware | one NVIDIA A100 (Google Colab), about 5 minutes for 2,238 questions with 4 option orders |
 
-| Component | Source (HF id + revision) | Release date | Parameters |
-|---|---|---|---|
-| Base model | `google/gemma-4-e4b-it` @ TODO pin the commit hash (`model.revision`; the hash is printed in cell 3 of the submit notebook) | April 2, 2026 (before 2026-10-01 ✅; the organisers count the announcement date of the specific checkpoint we load, see clarifications below; TODO confirm the first commit date of `google/gemma-4-e4b-it` on the Hugging Face page and use a `model.revision` from before 2026-10-01) | **7,463,013,376 loaded** (text decoder only, incl. per-layer embeddings ~2.9 B) |
-| Adapter | none | | 0 |
-| **Total** | | | **≈ 7.46 B ≤ 8,000,000,000 ✅** |
+The adapter weights are not part of this repository. Place them in `adapters/ft_gemma4_e4b_real_plus_exp/`
+(`adapter_config.json` and `adapter_model.safetensors`) to run the config above.
 
-- **Text-only load.** `model.text_only: true` builds `Gemma4ForCausalLM` from the text config only. The vision (0.169 B) and audio (0.309 B) encoders are never instantiated; 1,411 non-text tensors in the checkpoint are ignored. Full checkpoint = 7.996 B (`tools/count_params.py --breakdown`); text-only from the checkpoint = 7.518 B; the loaded model = 7.463 B (tied lm_head, 54 unused KV-shared weights not instantiated). Counted on a Kaggle T4 (smoke test, Oct 16).
-- Per-layer embeddings are counted (conservative reading of the organisers' rule: "all neural components loaded and used during inference count; unused vision/audio encoders do not").
-- Base loaded in 4-bit (NF4); the count above is the unquantised one, as the rules require.
-- No fine-tuning, no adapter, no training data, no closed API. Prompt `si_basic`, 0-shot, logit scoring over "1"–"4", permutations 1, deterministic. No ensemble, no retrieval, no internet.
-- Local check (eval_v2): Easy 52.07 / Medium 45.33 (Hard 82.00 is not reliable). The text-only load gave exactly the same scores as the full-model load (Hashini, Kaggle).
-- Instruction-tuned ("-it") checkpoint: **confirmed allowed by the organisers** (Oct 17, 2026, see clarifications below; the organisers' workshop baseline also used this checkpoint, Dev 54.24).
+## Parameter count (8B limit)
 
-## Models loaded at inference (8B limit): earlier frozen system (Gemma-3 + adapter)
+| Component | Parameters |
+|---|---|
+| Gemma 4 E4B-it, text decoder only (per-layer embeddings counted) | 7.480 B |
+| LoRA adapter | 0.017 B |
+| **Total** | **about 7.50 B (limit 8 B)** |
 
-| Component | Source (HF id + revision) | Release date | Parameters |
-|---|---|---|---|
-| Base model | `google/gemma-3-4b-it` @ `093f9f388b31de276ce2de164bdc2081324b9767` | March 2025 (before 2026-10-01 ✅) | ~4.3 B |
-| LoRA adapter | `ape-llama-sinmmlu/ft_gemma3_4b_mix_all` @ `5b7e0b17c1ddbc8b11b57b1fa6bfe36a90e43e54` (files in `adapter/`) | trained Oct 9–10, 2026 | ~9 M (r=16, q/k/v/o) – TODO exact count with `tools/count_params.py` |
-| **Total** | | | **≈ 4.3 B ≤ 8,000,000,000 ✅** |
-
-- One base + one adapter. No ensemble, no router, no retrieval.
-- The base is loaded in 4-bit (NF4) for speed; the parameter count above is the original (unquantised) count, as the rules require.
-- Adapter access for verification: TODO – make the adapter repo public (weights only, no data) or share it with the organisers before Oct 28.
+The vision (0.17 B) and audio (0.31 B) encoders of the checkpoint are never loaded. The count is the unquantised
+count, as the rules require. Verify with `python tools/count_params.py --breakdown google/gemma-4-e4b-it`.
 
 ## Training data
 
-| Source | Size (rows) | Public? | Notes |
-|---|---|---|---|
-| SinhalaMMLU dev split (organisers), our 70 % train part `dev_train` | 1,296 | provided by the task | seed-42 split; the other 30 % (`dev_heldout`, 555) is used only for evaluation |
-| Public Sinhala MCQ dataset collected by M2 | 7,703 (after cleaning) | public sources + generated | duplicates, broken rows and anything overlapping dev removed; options shuffled (seed 42) |
-| **`train_all.jsonl`** | **8,999** | | the final adapter was trained on this file (1 epoch) |
-
-Closed APIs used to generate training data: **Yes** – part of the public dataset (mainly medium/hard questions) was generated with a closed chat model. TODO (M2): model name(s) + version, number of generated questions, how they were made (prompt / source text).
-No test questions were used for training, tuning or prompt design.
-
-**Test overlap check (Oct 12, `tools/overlap_check.py`, normalised exact match, counts only):**
-the test set (2,146 questions) was compared with every training file. Same question text AND same options:
-`train_all` + `dev_train` (final adapter) = **0**; `train_all_v2` (v2 adapter) = **1** (medium).
-40 test questions share only a short generic question text (17–66 characters) with a training item, but with different options, so they are not duplicates.
-Nothing in the test set was edited; no test question was read for system design.
-
-## Training setup
-
-- QLoRA: base in 4-bit NF4, LoRA r=16, α=32, dropout 0.05, target q/k/v/o, LR 2e-4, batch 2 × grad-accum 8, 1 epoch, seed 42, options rotated during training.
-- Config: `configs/ft_gemma3_4b_mix_all.yaml` (run with `EPOCHS=1` via `notebooks/kaggle_train_run.ipynb`).
-
-## Inference
-
-- Prompt template: `si_basic` (Sinhala instruction, same as training), chat template of the model.
-- Few-shot: k = 0
-- Decoding: logit scoring over option labels "1"–"4" (deterministic), permutations = 1
-- Test input: the official test release is a folder (easy/ medium/ hard/, one JSON array per subject); `run.sh` reads the folder directly. Predictions are keyed by (subject, level, q_no) because q_no restarts per subject file.
-- Answers are always "1"–"4" (Codabench Data page: "four options (1-4) and exactly one correct answer"). 57 test items carry 5–10 choices (often empty); only the first four are shown and scored.
-- No internet, no retrieval, no human in the loop.
-- Reproducibility check: rehearsal on dev_heldout (answers removed) → `run.sh` → predictions.zip → **40.18 %** Easy, identical across three runs.
-
-## Organiser clarifications (parameter limit)
-
-| Date | Question | Answer (organisers) |
+| Source | Rows | Notes |
 |---|---|---|
-| Oct 2026 | Do unused vision/audio encoders of a multimodal base count towards 8B? | No – only the parts used at inference count. Gemma-3-4B is used text-only (~3.9 B). |
-| Oct 11, 2026 (WhatsApp, Nirasha) | One base (Gemma-3-4B) + several LoRA adapters: is the base counted once or once per adapter? | "The base model is counted only once. Only needs having a base model less than 8B." |
-| Oct 17, 2026 (WhatsApp, Nirasha) | Is an official instruction-tuned ("-it") open-weight checkpoint (under 8B) allowed, or only base models? | "Yes it's allowed to use an instruction fine tuned model" |
-| Oct 17, 2026 (WhatsApp, Nirasha) | Release date rule (before 1 Oct 2026): the family's announcement date or the upload date of the specific checkpoint? | "The release date means the date of the model released.. not the base model or family announcement date.. just the date that the model that you are going to use was announced" |
+| Real O/L and A/L past-paper questions | 4,659 | collected by the team |
+| Textbook-based explanation items | 3,346 | collected and generated by the team |
+| **Adapter training file** | **7,999** | cleaned and de-duplicated; QLoRA with the base in 4-bit during training |
 
-Rule text on the shared-task page (checked Oct 16): "The 8B limit applies to all neural components loaded and used during inference. If a multimodal checkpoint includes vision or audio encoders but your system uses only the text component, the unused encoders do not count. Any adapters or additional neural components used during inference must be included in the total." And for adapters: the base counts once if loaded once; every loaded adapter counts, even if not used on every question. Option shuffling is for development experiments; at test time the system must give one final prediction per question, with no selection among repeated runs (our final system uses permutations 1).
+- Part of the team's public dataset and explanation pool was created with closed chat models. This is disclosed here;
+  closed APIs are not used at inference time.
+- No test questions were used for training, tuning or prompt design.
+- Test overlap was checked with `tools/overlap_check.py` (normalised exact match, counts only). Same question and same
+  options between the test set and the training files: 1 question (Medium) in the real-question file and 0 in the explanation file.
 
-Screenshots of these answers are kept by the team lead (Chamani). If a multi-adapter ensemble is used in the final system, the table "Models loaded at inference" will list every adapter.
+## Inference constraints
 
-## Citation
+- One base model and one adapter. No ensemble, no router, no retrieval, no few-shot examples and no internet access.
+- Option permutation adds no component or parameter. It scores the same question several times with reordered options and
+  sums the scores for one final answer per question.
+- Answers are always `1` to `4`. Predictions are keyed by (subject, level, q_no).
 
-Pramodya et al., *SinhalaMMLU: A Comprehensive Benchmark for Evaluating Multitask
-Language Understanding in Sinhala*, EMNLP 2025, pp. 32943–32961.
-https://aclanthology.org/2025.emnlp-main.1673/
+## Earlier systems
+
+| System | Config | Macro (test) |
+|---|---|---|
+| Gemma 3 4B-it + LoRA (r16, 4-bit) | `configs/final.yaml` | 37.14 |
+| Gemma 4 E4B-it, zero-shot | `configs/final_gemma4_zs.yaml` | 50.00 |
+
+See [`results/submissions.md`](results/submissions.md) for the experiment history.
+
+## Reference
+
+Pramodya et al., *SinhalaMMLU: A Comprehensive Benchmark for Evaluating Multitask Language Understanding in Sinhala*,
+EMNLP 2025. https://aclanthology.org/2025.emnlp-main.1673/

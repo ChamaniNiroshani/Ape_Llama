@@ -1,7 +1,7 @@
 # Ensemble member (Oct 12): same as ft_gemma3_4b_mix_all, ONLY the seed changes (42 -> 7).
 # Different seed = different data order / LoRA init -> different mistakes -> better ensemble.
 # eval_file is eval_v2 so it can be compared with the v2 run. Run with EPOCHS=1.
-# Adapter -> HF org ape-llama-sinmmlu/ft_gemma3_4b_mix_all_seed7 (private).
+# Adapter -> HF org <hf-org>/ft_gemma3_4b_mix_all_seed7 (private).
 seed: 7
 model:
   name_or_path: google/gemma-3-4b-it

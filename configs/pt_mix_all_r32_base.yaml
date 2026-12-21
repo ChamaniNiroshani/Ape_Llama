@@ -1,4 +1,4 @@
-# Eval-only: r32 adapter (M3, Oct 10). Ensemble candidate. Notebook ADAPTER = "ape-llama-sinmmlu/ft_gemma3_4b_mix_all_r32"
+# Eval-only: r32 adapter (M3, Oct 10). Ensemble candidate. Notebook ADAPTER = "<hf-org>/ft_gemma3_4b_mix_all_r32"
 model:
   name_or_path: google/gemma-3-4b-it
   load_in_4bit: true

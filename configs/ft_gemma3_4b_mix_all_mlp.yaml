@@ -1,7 +1,7 @@
 # LoRA on MLP layers too (Oct 11): same as ft_gemma3_4b_mix_all, ONLY target_modules change
 #   (+ gate/up/down_proj: the MLP layers store most factual knowledge; our weak spot is Sri Lanka-specific facts).
 #   Data stays train_all (v1). Run with EPOCHS=1. eval_v2 so it compares with mix_all_v2 and pt_mix_all_base on eval_v2.
-# Gemma-3-4B QLoRA. Adapter -> HF org ape-llama-sinmmlu/ft_gemma3_4b_mix_all_mlp (private).
+# Gemma-3-4B QLoRA. Adapter -> HF org <hf-org>/ft_gemma3_4b_mix_all_mlp (private).
 model:
   name_or_path: google/gemma-3-4b-it
   load_in_4bit: true

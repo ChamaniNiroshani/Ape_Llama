@@ -3,7 +3,7 @@
 Examples
 --------
 # baseline on the dev held-out split, with scores logged to results/results.csv
-python predict.py --config configs/qwen25_7b.yaml --input data/dev_heldout.jsonl --evaluate --who Chamani
+python predict.py --config configs/qwen25_7b.yaml --input data/dev_heldout.jsonl --evaluate --who <name>
 
 # test predictions + the zip Codabench expects
 python predict.py --config configs/final.yaml --input data/test.jsonl --zip
